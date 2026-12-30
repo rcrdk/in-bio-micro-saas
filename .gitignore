@@ -43,3 +43,6 @@ next-env.d.ts
 
 # allow
 !.env.example
+
+# claude code
+.claude/settings.local.json
