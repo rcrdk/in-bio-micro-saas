@@ -2,6 +2,7 @@
 
 import { revalidateTag } from 'next/cache'
 
+import { isPageOwner } from '@/http/is-page-owner'
 import { updateProject } from '@/http/update-project'
 import { auth } from '@/lib/auth'
 import { updateProjectSchema } from '@/schemas/update-project'
@@ -33,7 +34,17 @@ export async function updateProjectAction(data: FormData) {
 	const { name, description, url, pageSlug: slug, projectId, file } = result.data
 
 	try {
-		updateProject({
+		const isOwner = await isPageOwner(slug, session.user.id)
+
+		if (!isOwner) {
+			return {
+				success: false,
+				message: actionsMessages.errors.UNAUTHORIZED,
+				errors: null,
+			}
+		}
+
+		await updateProject({
 			slug,
 			projectId,
 			name,

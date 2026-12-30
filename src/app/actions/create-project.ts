@@ -4,6 +4,7 @@ import { randomUUID } from 'node:crypto'
 import { revalidateTag } from 'next/cache'
 
 import { createProject } from '@/http/create-project'
+import { isPageOwner } from '@/http/is-page-owner'
 import { auth } from '@/lib/auth'
 import { createProjectSchema } from '@/schemas/create-project'
 import { actionsMessages } from '@/utils/actions-messages'
@@ -34,6 +35,16 @@ export async function createProjectAction(data: FormData) {
 	const { name, description, url, pageSlug: slug, file } = result.data
 
 	try {
+		const isOwner = await isPageOwner(slug, session.user.id)
+
+		if (!isOwner) {
+			return {
+				success: false,
+				message: actionsMessages.errors.UNAUTHORIZED,
+				errors: null,
+			}
+		}
+
 		await createProject({
 			slug,
 			userId: session.user.id!,

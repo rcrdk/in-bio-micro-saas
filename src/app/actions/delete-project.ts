@@ -3,6 +3,7 @@
 import { revalidateTag } from 'next/cache'
 
 import { deleteProject } from '@/http/delete-project'
+import { isPageOwner } from '@/http/is-page-owner'
 import { auth } from '@/lib/auth'
 import { deleteProjectSchema } from '@/schemas/delete-project'
 import { actionsMessages } from '@/utils/actions-messages'
@@ -33,6 +34,16 @@ export async function deleteProjectAction(data: FormData) {
 	const { pageSlug: slug, projectId } = result.data
 
 	try {
+		const isOwner = await isPageOwner(slug, session.user.id)
+
+		if (!isOwner) {
+			return {
+				success: false,
+				message: actionsMessages.errors.UNAUTHORIZED,
+				errors: null,
+			}
+		}
+
 		await deleteProject({
 			slug,
 			projectId,
