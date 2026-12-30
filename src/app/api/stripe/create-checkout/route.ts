@@ -1,13 +1,19 @@
 import { NextResponse } from 'next/server'
 
+import { isPageOwner } from '@/http/is-page-owner'
 import { updateStripeCustomer } from '@/http/update-stripe-customer'
 import { auth } from '@/lib/auth'
 import { env } from '@/lib/env'
 import { trackServerEvent } from '@/lib/mixpanel'
 import { Stripe } from '@/lib/stripe'
 
+type CreateCheckoutBody = {
+	metadata: { pageSlug: string }
+	isSubscription: boolean
+}
+
 export async function POST(req: Request) {
-	const { metadata, isSubscription } = await req.json()
+	const { metadata, isSubscription }: CreateCheckoutBody = await req.json()
 
 	const session = await auth()
 
@@ -17,9 +23,15 @@ export async function POST(req: Request) {
 
 	const { id, email, name } = session.user
 
+	const isOwner = await isPageOwner(metadata.pageSlug, id)
+
+	if (!isOwner) {
+		return new NextResponse('Unauthorized.', { status: 401 })
+	}
+
 	const { customerId } = await updateStripeCustomer({
 		userId: id,
-		slug: metadata.slug,
+		slug: metadata.pageSlug,
 		name,
 		email,
 	})
