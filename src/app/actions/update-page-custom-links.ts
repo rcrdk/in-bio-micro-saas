@@ -2,6 +2,7 @@
 
 import { revalidateTag } from 'next/cache'
 
+import { isPageOwner } from '@/http/is-page-owner'
 import { updatePageCustomLinks } from '@/http/update-page-custom-links'
 import { auth } from '@/lib/auth'
 import { pageCustomLinksSchema } from '@/schemas/update-page-custom-links'
@@ -37,6 +38,16 @@ export async function updatePageCustomLinksAction(data: FormData) {
 	const link3 = { title: links.title3, url: links.url3 }
 
 	try {
+		const isOwner = await isPageOwner(slug, session.user.id)
+
+		if (!isOwner) {
+			return {
+				success: false,
+				message: actionsMessages.errors.UNAUTHORIZED,
+				errors: null,
+			}
+		}
+
 		await updatePageCustomLinks({
 			slug,
 			link1,

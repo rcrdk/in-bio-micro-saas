@@ -2,6 +2,7 @@
 
 import { revalidateTag } from 'next/cache'
 
+import { isPageOwner } from '@/http/is-page-owner'
 import { updatePageSocialMedia } from '@/http/update-page-social-media'
 import { auth } from '@/lib/auth'
 import { pageSocialMediaSchema } from '@/schemas/update-page-social-media'
@@ -33,6 +34,16 @@ export async function updatePageSocialMediaAction(data: FormData) {
 	const { pageSlug: slug, ...socialLinks } = result.data
 
 	try {
+		const isOwner = await isPageOwner(slug, session.user.id)
+
+		if (!isOwner) {
+			return {
+				success: false,
+				message: actionsMessages.errors.UNAUTHORIZED,
+				errors: null,
+			}
+		}
+
 		await updatePageSocialMedia({
 			slug,
 			...socialLinks,
