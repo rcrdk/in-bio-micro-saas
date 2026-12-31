@@ -1,6 +1,6 @@
 'use server'
 
-import { revalidateTag } from 'next/cache'
+import { updateTag } from 'next/cache'
 import dayjs from 'dayjs'
 import { Timestamp } from 'firebase-admin/firestore'
 
@@ -64,8 +64,8 @@ export async function createPageAction(data: FormData) {
 		})
 
 		// A visit before the page existed leaves "not found" in the cache.
-		revalidateTag(`get-page-by-slug-${slug}`)
-		revalidateTag(`get-page-by-user-id-${session.user.id}`)
+		updateTag(`get-page-by-slug-${slug}`)
+		updateTag(`get-page-by-user-id-${session.user.id}`)
 	} catch (error) {
 		console.error(error)
 

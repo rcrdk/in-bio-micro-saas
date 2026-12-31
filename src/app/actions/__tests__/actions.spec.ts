@@ -1,4 +1,4 @@
-import { revalidateTag } from 'next/cache'
+import { updateTag } from 'next/cache'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { createPageAction } from '@/app/actions/create-page'
@@ -13,7 +13,7 @@ import { auth } from '@/lib/auth'
 import { createPageMock } from '@/mocks/page'
 import { actionsMessages } from '@/utils/actions-messages'
 
-vi.mock('next/cache', () => ({ revalidateTag: vi.fn() }))
+vi.mock('next/cache', () => ({ updateTag: vi.fn() }))
 vi.mock('@/lib/auth', () => ({ auth: vi.fn() }))
 vi.mock('@/lib/mixpanel', () => ({ trackServerEvent: vi.fn() }))
 vi.mock('@/http/create-page', () => ({ createPage: vi.fn() }))
@@ -63,7 +63,7 @@ describe('Create page action', () => {
 
 		await createPageAction(createForm({ slug: 'alice' }))
 
-		expect(revalidateTag).toHaveBeenCalledWith('get-page-by-slug-alice')
+		expect(updateTag).toHaveBeenCalledWith('get-page-by-slug-alice')
 	})
 })
 
@@ -106,6 +106,6 @@ describe('Refresh visits action', () => {
 
 		await refreshPageVisitsCounterAction('alice')
 
-		expect(revalidateTag).toHaveBeenCalledTimes(calls)
+		expect(updateTag).toHaveBeenCalledTimes(calls)
 	})
 })

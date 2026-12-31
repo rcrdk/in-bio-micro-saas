@@ -7,7 +7,7 @@ Public boilerplate for a micro SaaS where users create a shareable profile page 
 ## Stack
 
 - **Language**: TypeScript
-- **Framework**: Next.js 15 (App Router), React 19
+- **Framework**: Next.js 16 (App Router), React 19
 - **Database**: Firebase Firestore, with images in Firebase Storage
 - **Sign-in**: Auth.js 5 (beta) with Google
 - **Payments**: Stripe subscriptions and one-time payments, confirmed by webhook

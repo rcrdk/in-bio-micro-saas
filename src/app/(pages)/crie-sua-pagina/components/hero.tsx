@@ -14,6 +14,8 @@ const translationOne = (x: number, y: number) => `translate3d(${x / 30}px,${y / 
 const translationTwo = (x: number, y: number) => `translate3d(${x / -30}px,${y / -30}px,0)`
 const translationThree = (x: number, y: number) => `translate3d(${x / -5}px,${y / -5}px,0)`
 
+const Animated = animated('div')
+
 export function Hero() {
 	const [parallaxProps, setTranslate] = useSpring(() => ({
 		xy: [0, 0],
@@ -24,8 +26,6 @@ export function Hero() {
 		const { clientX: x, clientY: y } = event
 		setTranslate({ xy: calc(x, y) })
 	}
-
-	const Animated = animated('div')
 
 	return (
 		<Container>

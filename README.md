@@ -28,7 +28,7 @@ ProjectInBio serves as a micro SaaS boilerplate, in this case users can create t
 
 **Development:**
 
-- **Next.js 15 & React 19:** uses the App Router with Server Components for improved performance. Implements `unstable_cache` to optimize API usage.
+- **Next.js 16 & React 19:** uses the App Router with Server Components for improved performance. Implements `unstable_cache` to optimize API usage.
 - **Mixpanel Analytics:** tracks user interactions on the server side and provides custom reports on app activity.
 - **Google Tag Manager & Google Analytics:** enables custom tracking tags and client-side interaction tracking for detailed analytics.
 - **Stripe:** handles subscriptions and one-time payments, leveraging webhooks to monitor payment events.

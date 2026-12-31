@@ -22,7 +22,7 @@ export function FinishCreateSlugForm() {
 	const searchParams = useSearchParams()
 
 	const [labelWidth, setLabelWidth] = useState('0px')
-	const [slug, setSlug] = useState('')
+	const [slug, setSlug] = useState(() => generateSlug(searchParams.get('slug') ?? ''))
 
 	function handleSlugChange(e: React.ChangeEvent<HTMLInputElement>) {
 		const sanitizeValue = generateSlug(e.target.value)
@@ -54,14 +54,6 @@ export function FinishCreateSlugForm() {
 		setLabelWidth(`${labelRef.current?.offsetWidth ?? 0}px`)
 		inputRef.current?.focus()
 	}, [])
-
-	useEffect(() => {
-		const slugParam = searchParams.get('slug')
-
-		if (slugParam) {
-			setSlug(generateSlug(slugParam))
-		}
-	}, [searchParams])
 
 	return (
 		<>

@@ -1,6 +1,6 @@
 'use server'
 
-import { revalidateTag } from 'next/cache'
+import { updateTag } from 'next/cache'
 
 import { getPageEditError } from '@/http/get-page-edit-error'
 import { updateProject } from '@/http/update-project'
@@ -53,7 +53,7 @@ export async function updateProjectAction(data: FormData) {
 			file,
 		})
 
-		revalidateTag(`get-projects-${slug}`)
+		updateTag(`get-projects-${slug}`)
 	} catch (error) {
 		console.error(error)
 

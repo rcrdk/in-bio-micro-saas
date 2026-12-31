@@ -78,7 +78,7 @@ describe('Stripe webhook', () => {
 
 			expect(response.status).toBe(200)
 			expect(store.page).toMatchObject({ isPaid: false, annualPlanEndsAt: PLAN_END })
-			expect(revalidateTag).toHaveBeenCalledWith('get-page-by-slug-alice')
+			expect(revalidateTag).toHaveBeenCalledWith('get-page-by-slug-alice', { expire: 0 })
 		},
 	)
 

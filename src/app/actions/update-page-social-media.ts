@@ -1,6 +1,6 @@
 'use server'
 
-import { revalidateTag } from 'next/cache'
+import { updateTag } from 'next/cache'
 
 import { getPageEditError } from '@/http/get-page-edit-error'
 import { updatePageSocialMedia } from '@/http/update-page-social-media'
@@ -49,8 +49,8 @@ export async function updatePageSocialMediaAction(data: FormData) {
 			...socialLinks,
 		})
 
-		revalidateTag(`get-page-by-slug-${slug}`)
-		revalidateTag(`get-page-by-user-id-${session.user.id}`)
+		updateTag(`get-page-by-slug-${slug}`)
+		updateTag(`get-page-by-user-id-${session.user.id}`)
 	} catch (error) {
 		console.error(error)
 
