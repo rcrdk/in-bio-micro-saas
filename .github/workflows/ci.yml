@@ -3,7 +3,10 @@ name: CI
 on:
   push:
     branches: [main]
+    # Nothing here is built or tested, so these changes alone do not need a run
+    paths-ignore: ['**/*.md', '.claude/**', LICENSE]
   pull_request:
+    paths-ignore: ['**/*.md', '.claude/**', LICENSE]
   workflow_dispatch:
 
 permissions:
