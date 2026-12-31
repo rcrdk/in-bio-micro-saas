@@ -19,6 +19,7 @@ const contentSecurityPolicy = [
 
 const nextConfig: NextConfig = {
 	poweredByHeader: false,
+	reactCompiler: true,
 	experimental: {
 		serverActions: {
 			// Vercel refuses bodies above 4.5 MB. Keep in sync with "MAX_IMAGE_SIZE".

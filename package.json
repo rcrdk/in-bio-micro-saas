@@ -53,6 +53,7 @@
 		"@types/react-dom": "19.3.0",
 		"@typescript-eslint/eslint-plugin": "8.79.0",
 		"@typescript-eslint/parser": "8.79.0",
+		"babel-plugin-react-compiler": "1.0.0",
 		"eslint": "9.20.1",
 		"eslint-config-next": "16.5.3",
 		"eslint-config-prettier": "9.1.0",
