@@ -1,3 +1,4 @@
+import { cacheLife } from 'next/cache'
 import Image from 'next/image'
 import Link from 'next/link'
 
@@ -6,7 +7,16 @@ import { Container } from '@/components/ui/container'
 import { Text } from '@/components/ui/text'
 import { socialMedias } from '@/utils/get-texts-by-slug'
 
-export function Footer() {
+async function getCurrentYear() {
+	'use cache'
+	cacheLife('days')
+
+	return new Date().getFullYear()
+}
+
+export async function Footer() {
+	const currentYear = await getCurrentYear()
+
 	return (
 		<footer className="border-border-primary border-t py-12 sm:mt-10">
 			<Container>
@@ -17,7 +27,7 @@ export function Footer() {
 						</Link>
 
 						<Text variant="body-sm" className="text-gray-500">
-							Copyright &copy; {new Date().getFullYear()}
+							Copyright &copy; {currentYear}
 							<br />
 							Todos os direitos reservados
 							<br />

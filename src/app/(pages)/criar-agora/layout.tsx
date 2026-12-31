@@ -7,6 +7,9 @@ type Props = {
 	children: React.ReactNode
 }
 
+/** Everything here depends on the request, so a navigation waits for it. */
+export const instant = false
+
 export default async function RootLayout({ children }: Props) {
 	const session = await auth()
 

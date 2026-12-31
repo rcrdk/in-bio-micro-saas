@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { notFound, redirect } from 'next/navigation'
-import { after } from 'next/server'
+import { after, connection } from 'next/server'
 
 import { CreateProjectButton } from '@/app/(pages)/in/[pageSlug]/components/create-project-button'
 import { ProjectCard } from '@/app/(pages)/in/[pageSlug]/components/project-card'
@@ -26,6 +26,9 @@ type Props = {
 	searchParams: Promise<{ [key: string]: string | string[] | undefined }>
 }
 
+/** Everything here depends on the request, so a navigation waits for it. */
+export const instant = false
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
 	const { pageSlug: slug } = await params
 	const data = await getPageBySlug(slug)
@@ -33,6 +36,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 	if (!data) {
 		return notFound()
 	}
+
+	// The plan check reads the current time.
+	await connection()
 
 	if (!isPageActive(data)) {
 		return getSeoTags({
@@ -57,6 +63,9 @@ export default async function Page({ params }: Props) {
 	if (!data) {
 		return notFound()
 	}
+
+	// The plan check reads the current time.
+	await connection()
 
 	const session = await auth()
 

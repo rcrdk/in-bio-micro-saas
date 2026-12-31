@@ -1,3 +1,4 @@
+import { connection } from 'next/server'
 import Mixpanel from 'mixpanel'
 
 import { auth } from '@/lib/auth'
@@ -10,6 +11,9 @@ export async function trackServerEvent(eventName: string, properties: Record<str
 	if (process.env.NODE_ENV !== 'production' || !env.MIXPANEL_SECRET || !mixpanelEvent) {
 		return
 	}
+
+	// Next.js can prerender a page again during a request. Without this, that visit is counted twice.
+	await connection()
 
 	const headersData = await getHeadersData()
 	const session = await auth()

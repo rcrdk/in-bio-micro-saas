@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { notFound, redirect } from 'next/navigation'
+import { connection } from 'next/server'
 
 import { AvailablePlans } from '@/app/(pages)/in/[pageSlug]/upgrade/components/available-plans'
 import { Header } from '@/components/common/header'
@@ -22,10 +23,16 @@ export type Props = {
 	searchParams: Promise<{ [key: string]: string | string[] | undefined }>
 }
 
+/** Everything here depends on the request, so a navigation waits for it. */
+export const instant = false
+
 export default async function Upgrade({ params }: Props) {
 	const { pageSlug: slug } = await params
 
 	if (!pageSlugSchema.safeParse(slug).success) return notFound()
+
+	// The plan check reads the current time.
+	await connection()
 
 	const session = await auth()
 	const page = await getOwnedPage(slug, session?.user?.id)
