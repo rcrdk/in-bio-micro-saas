@@ -168,3 +168,9 @@ The same checks and a build run on GitHub Actions for each pull request.
 ## 🎨 Figma
 
 The UI design was provided by Rocketseat, [check it out](https://www.figma.com/community/file/1456727135365574424).
+
+---
+
+## 📄 License
+
+The source code is under the [MIT License](LICENSE). The UI design belongs to Rocketseat and is not included. The agent-kit files in `.claude/` keep the licenses listed in [their credits](.claude/skills/rcrdk-licenses.md).
