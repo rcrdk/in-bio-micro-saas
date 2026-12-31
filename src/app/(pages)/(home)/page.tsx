@@ -6,7 +6,6 @@ import { Footer } from '@/components/common/footer'
 import { Header } from '@/components/common/header'
 import { Pricing } from '@/components/common/pricing'
 import { TrackPageView } from '@/components/common/track-page-view'
-import { VideoPresentation } from '@/components/common/video-presentation'
 import { getSeoTags } from '@/lib/seo'
 
 type Props = {
@@ -29,7 +28,6 @@ export default function Home({ searchParams }: Props) {
 
 			<Header />
 			<Hero />
-			<VideoPresentation />
 			<Pricing />
 			<Faq />
 			<Footer />

@@ -7,7 +7,6 @@ import { Footer } from '@/components/common/footer'
 import { Header } from '@/components/common/header'
 import { Pricing } from '@/components/common/pricing'
 import { TrackPageView } from '@/components/common/track-page-view'
-import { VideoPresentation } from '@/components/common/video-presentation'
 import { getSeoTags } from '@/lib/seo'
 import { getTextsBySlug, socialMedias } from '@/utils/get-texts-by-slug'
 
@@ -53,7 +52,6 @@ export default async function Resources({ params, searchParams }: Props) {
 
 			<Hero title={content.title} description={content.description} slug={slug} />
 
-			<VideoPresentation />
 			<Pricing />
 			<Faq />
 			<Footer />
