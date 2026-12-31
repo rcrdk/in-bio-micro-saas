@@ -2,7 +2,6 @@
 
 import { useEffect, useRef } from 'react'
 import { useParams } from 'next/navigation'
-import { useWindowSize } from 'react-haiku'
 import { toast } from 'sonner'
 
 import { createProjectAction } from '@/app/actions/create-project'
@@ -29,7 +28,6 @@ export function ModalProjectForm({ open, onOpenChange, mode, initialData, initia
 	const formRef = useRef<HTMLFormElement>(null)
 
 	const { pageSlug: slug } = useParams()
-	const { width } = useWindowSize()
 
 	const formActionByMode = mode === 'create' ? createProjectAction : updateProjectAction
 
@@ -67,7 +65,7 @@ export function ModalProjectForm({ open, onOpenChange, mode, initialData, initia
 
 					{mode === 'edit' && initialData && <input type="hidden" name="projectId" defaultValue={initialData.id} />}
 
-					<FormImage mode="project" currentImage={initialImage} />
+					<FormImage mode="project" currentImage={initialImage} error={errors?.file} />
 
 					<div className="flex grow flex-col gap-2 sm:gap-4">
 						<FormGroup>
@@ -101,7 +99,8 @@ export function ModalProjectForm({ open, onOpenChange, mode, initialData, initia
 								placeholder="Dê uma breve descrição do seu projeto"
 								id="description"
 								name="description"
-								rows={width < 640 ? 6 : 3}
+								rows={3}
+								className="min-h-44 sm:min-h-26"
 								defaultValue={initialData?.description}
 								error={errors?.description}
 							/>

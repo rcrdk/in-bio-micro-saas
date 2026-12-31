@@ -1,7 +1,9 @@
-import { Timestamp, type WriteResult } from 'firebase-admin/firestore'
-import sharp from 'sharp'
+import 'server-only'
 
-import { DB, Storage } from '@/lib/firebase'
+import { Timestamp } from 'firebase-admin/firestore'
+
+import { updateWithImage } from '@/http/update-with-image'
+import { DB } from '@/lib/firebase'
 
 type UpdateProjectRequest = {
 	slug: string
@@ -12,45 +14,11 @@ type UpdateProjectRequest = {
 	file?: File
 }
 
-type UpdateProjectResponse = WriteResult
-
-export async function updateProject({
-	slug,
-	projectId: id,
-	name,
-	description,
-	url,
-	file,
-}: UpdateProjectRequest): Promise<UpdateProjectResponse> {
-	const ref = DB.collection('pages').doc(slug).collection('projects').doc(id)
-
-	let imagePath = null
-	const hasFileSelected = file && file.size > 0
-
-	if (hasFileSelected) {
-		const currentImage = (await ref.get()).data()?.imagePath
-
-		if (currentImage) {
-			const storageRef = Storage.file(currentImage)
-			const currentStoragePathExists = await storageRef.exists()
-			if (currentStoragePathExists) await storageRef.delete()
-		}
-
-		const storageRef = Storage.file(`projects/${slug}/${id}-${file.name}`)
-		const arrayBuffer = await file.arrayBuffer()
-		const buffer = Buffer.from(arrayBuffer)
-		const compressImage = await sharp(buffer).resize(1024).jpeg().toBuffer()
-		await storageRef.save(compressImage)
-		imagePath = storageRef.name
-	}
-
-	const response = await ref.update({
-		name,
-		description,
-		url,
-		...(hasFileSelected && { imagePath }),
-		updatedAt: Timestamp.now().toMillis(),
+export async function updateProject({ slug, projectId, name, description, url, file }: UpdateProjectRequest) {
+	await updateWithImage({
+		ref: DB.collection('pages').doc(slug).collection('projects').doc(projectId),
+		folder: `projects/${slug}`,
+		file,
+		data: { name, description, url, updatedAt: Timestamp.now().toMillis() },
 	})
-
-	return response
 }

@@ -1,6 +1,6 @@
-/* eslint-disable prettier/prettier */
 import type { Metadata } from 'next'
 import { notFound, redirect } from 'next/navigation'
+import { after } from 'next/server'
 
 import { CreateProjectButton } from '@/app/(pages)/in/[pageSlug]/components/create-project-button'
 import { ProjectCard } from '@/app/(pages)/in/[pageSlug]/components/project-card'
@@ -10,15 +10,16 @@ import { UpgradeMessage } from '@/app/(pages)/in/[pageSlug]/components/upgrade-m
 import { UserCard } from '@/app/(pages)/in/[pageSlug]/components/user-card'
 import { UserControls } from '@/app/(pages)/in/[pageSlug]/components/user-controls'
 import { Container } from '@/components/ui/container'
-import { useTrialDays } from '@/hooks/trial-days'
 import { getPageBySlug } from '@/http/get-page-by-slug'
 import { getProjects } from '@/http/get-projects'
 import { increasePageVisits } from '@/http/increase-page-visits'
 import { auth } from '@/lib/auth'
 import { env } from '@/lib/env'
 import { getDownloadUrlFromPath } from '@/lib/firebase'
+import { getHeadersData } from '@/lib/headers-data'
 import { trackServerEvent } from '@/lib/mixpanel'
 import { getSeoTags } from '@/lib/seo'
+import { hasActivePlan, isPageActive } from '@/utils/page-plan'
 
 type Props = {
 	params: Promise<{ pageSlug: string }>
@@ -31,6 +32,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 	if (!data) {
 		return notFound()
+	}
+
+	if (!isPageActive(data)) {
+		return getSeoTags({
+			title: 'Página indisponível na ProjectInBio',
+			extraTags: { robots: { index: false } },
+		})
 	}
 
 	return getSeoTags({
@@ -50,47 +58,33 @@ export default async function Page({ params }: Props) {
 		return notFound()
 	}
 
-	// eslint-disable-next-line react-hooks/rules-of-hooks
-	const { trialExpired } = useTrialDays(data.trialEndsAt)
-
 	const session = await auth()
-	
+
 	const isPageOwner = data.userId === session?.user?.id
 
-	if (!isPageOwner && trialExpired && !data.isPaid) {
-		return notFound()
-	}
-	
-	const projects = await getProjects(slug)
-
-	if (!isPageOwner) {
-		await increasePageVisits(slug)
-
-		trackServerEvent('page_view', {
-			page: 'page',
-			page_owner: false,
-			url: `/in/${slug}`
-		})
-	} else {
-		trackServerEvent('page_view', {
-			page: 'page',
-			page_owner: true,
-			url: `/in/${slug}`
-		})
+	if (!isPageActive(data)) {
+		return isPageOwner ? redirect(`/in/${slug}/upgrade`) : notFound()
 	}
 
-	const isNotPaid = isPageOwner && !data.isPaid && trialExpired
+	const [projects, { isBot }] = await Promise.all([getProjects(slug), getHeadersData()])
+
+	const isVisit = !isPageOwner && !isBot
+
+	if (isVisit) {
+		after(() => increasePageVisits(slug))
+	}
+
+	trackServerEvent('page_view', {
+		page: 'page',
+		page_owner: isPageOwner,
+		url: `/in/${slug}`,
+	})
+
 	const canCreateProjects = isPageOwner && projects.length < env.NEXT_PUBLIC_MAX_PROJECTS
-
-	if (isNotPaid) {
-		return redirect(`/in/${slug}/upgrade`)
-	}
 
 	return (
 		<div className="flex min-h-svh flex-col">
-			{isPageOwner && (!data.isPaid || data.subscriptionEndedAt) && (
-				<UpgradeMessage pageSlug={slug} trialEndDate={data.trialEndsAt} subscriptionEndedDate={data.subscriptionEndedAt} />
-			)}
+			{isPageOwner && <UpgradeMessage page={data} />}
 
 			<Container className="grow">
 				<div className="flex flex-col gap-6 pt-6 sm:gap-10 sm:pt-10 lg:flex-row lg:items-start">
@@ -114,16 +108,11 @@ export default async function Page({ params }: Props) {
 			</Container>
 
 			{isPageOwner && (
-				<div className="lg:pl-[388px] pointer-events-none sticky bottom-0 flex items-center justify-center px-6 pb-6 gap-2 pt-6 sm:pt-10 bg-gradient-to-b from-background-primary/0 to-background-primary">
-					
-					
-					<TotalVisits
-						counter={data.totalVisits}
-						slug={slug}
-					/>
+				<div className="from-background-primary/0 to-background-primary pointer-events-none sticky bottom-0 flex items-center justify-center gap-2 bg-gradient-to-b px-6 pt-6 pb-6 sm:pt-10 lg:pl-[388px]">
+					<TotalVisits counter={data.totalVisits} slug={slug} />
 
-					<UserControls isPaid={data.isPaid} />
-					<ShareButton mode='sticky-bottom' pageSlug={slug} />
+					<UserControls isPaid={hasActivePlan(data)} />
+					<ShareButton mode="sticky-bottom" pageSlug={slug} />
 				</div>
 			)}
 		</div>

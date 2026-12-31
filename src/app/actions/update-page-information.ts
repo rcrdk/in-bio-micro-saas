@@ -2,7 +2,7 @@
 
 import { revalidateTag } from 'next/cache'
 
-import { isPageOwner } from '@/http/is-page-owner'
+import { getPageEditError } from '@/http/get-page-edit-error'
 import { updatePageInformation } from '@/http/update-page-information'
 import { auth } from '@/lib/auth'
 import { pageDataSchema } from '@/schemas/update-page-information'
@@ -34,12 +34,12 @@ export async function updatePageInformationAction(data: FormData) {
 	const { name, description, pageSlug: slug, file } = result.data
 
 	try {
-		const isOwner = await isPageOwner(slug, session.user.id)
+		const editError = await getPageEditError(slug, session.user.id)
 
-		if (!isOwner) {
+		if (editError) {
 			return {
 				success: false,
-				message: actionsMessages.errors.UNAUTHORIZED,
+				message: editError,
 				errors: null,
 			}
 		}
@@ -53,7 +53,9 @@ export async function updatePageInformationAction(data: FormData) {
 
 		revalidateTag(`get-page-by-slug-${slug}`)
 		revalidateTag(`get-page-by-user-id-${session.user.id}`)
-	} catch {
+	} catch (error) {
+		console.error(error)
+
 		return {
 			success: false,
 			message: actionsMessages.errors.UNEXPECTED,

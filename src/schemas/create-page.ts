@@ -1,5 +1,7 @@
 import { z } from 'zod'
 
+import { newPageSlugSchema } from '@/schemas/page-slug'
+
 export const createPageSchema = z.object({
-	slug: z.string().min(1),
+	slug: newPageSlugSchema,
 })

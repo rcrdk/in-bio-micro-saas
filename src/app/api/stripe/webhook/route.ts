@@ -2,141 +2,71 @@ import { revalidateTag } from 'next/cache'
 import { NextResponse, type NextRequest } from 'next/server'
 import type StripePackage from 'stripe'
 
-import { updateStripeWebhook } from '@/http/update-stripe-webhook'
+import { sendBoletoEmail } from '@/http/send-boleto-email'
+import { syncSubscription } from '@/http/sync-subscription'
+import { applyAnnualPlan } from '@/http/update-page-plan'
 import { env } from '@/lib/env'
-import { Resend } from '@/lib/resend'
 import { Stripe } from '@/lib/stripe'
 
-export async function POST(req: NextRequest) {
+type HandleCheckoutParams = {
+	session: StripePackage.Checkout.Session
+	paidAt: number
+}
+
+const handleCheckout = async ({ session, paidAt }: Readonly<HandleCheckoutParams>) => {
+	if (session.mode === 'subscription') {
+		return session.subscription ? syncSubscription(session.subscription.toString()) : undefined
+	}
+
+	if (session.payment_status !== 'paid') {
+		await sendBoletoEmail(session)
+		return
+	}
+
+	const slug = session.metadata?.pageSlug
+
+	if (!slug) return
+
+	await applyAnnualPlan({ slug, checkoutId: session.id, paidAt })
+
+	return slug
+}
+
+/** Returns the slug of the page that changed. */
+const handleEvent = async (event: StripePackage.Event) => {
+	switch (event.type) {
+		case 'checkout.session.completed':
+		case 'checkout.session.async_payment_succeeded':
+			return handleCheckout({ session: event.data.object, paidAt: event.created * 1000 })
+
+		case 'customer.subscription.updated':
+		case 'customer.subscription.deleted':
+			return syncSubscription(event.data.object.id)
+	}
+}
+
+const getEvent = (body: string, signature: string) => {
 	try {
-		const body = await req.text()
+		return Stripe.webhooks.constructEvent(body, signature, env.STRIPE_WEBHOOK_SECRET)
+	} catch {
+		return null
+	}
+}
 
-		const signature = req.headers.get('stripe-signature')
-		const secret = env.STRIPE_WEBHOOK_SECRET
+export async function POST(req: NextRequest) {
+	const body = await req.text()
+	const signature = req.headers.get('stripe-signature')
 
-		if (!signature || !secret) {
-			return new NextResponse('Stripe webhook secret or signature not found.', {
-				status: 400,
-			})
-		}
+	const event = signature ? getEvent(body, signature) : null
 
-		const event = Stripe.webhooks.constructEvent(body, signature, secret)
+	if (!event) {
+		return new NextResponse('Invalid signature.', { status: 400 })
+	}
 
-		switch (event.type) {
-			case 'checkout.session.completed':
-				{
-					const subscription = event.data.object
-					const slug = subscription?.metadata?.pageSlug
+	try {
+		const slug = await handleEvent(event)
 
-					if (subscription.payment_status === 'paid') {
-						const userId = subscription.client_reference_id
-
-						if (userId && slug) {
-							await updateStripeWebhook({
-								slug,
-								isPaid: true,
-								subscriptionEndedAt: null,
-							})
-						}
-					}
-
-					if (subscription.payment_status === 'unpaid' && subscription.payment_intent) {
-						const paymentIntend = await Stripe.paymentIntents.retrieve(subscription.payment_intent.toString())
-
-						const hostedVoucherUrl = paymentIntend.next_action?.boleto_display_details?.hosted_voucher_url
-
-						const userEmail = subscription.customer_details?.email
-
-						if (hostedVoucherUrl && userEmail) {
-							Resend.emails.send({
-								from: 'ricardo@rcrdk.dev',
-								to: userEmail,
-								subject: 'Seu boleto para pagamento',
-								text: `Aqui está o seu boleto: ${hostedVoucherUrl}`,
-							})
-						}
-					}
-
-					if (slug) {
-						revalidateTag(`get-page-by-slug-${slug}`)
-					}
-				}
-				break
-
-			case 'checkout.session.async_payment_succeeded':
-				{
-					const subscription = event.data.object
-					const customerId = subscription.customer?.toString()
-
-					if (customerId) {
-						const customer = (await Stripe.customers.retrieve(customerId)) as StripePackage.Customer
-
-						if (customer && customer.metadata.pageSlug) {
-							const slug = customer.metadata.pageSlug
-
-							await updateStripeWebhook({
-								slug,
-								isPaid: true,
-								subscriptionEndedAt: null,
-							})
-
-							if (slug) {
-								revalidateTag(`get-page-by-slug-${slug}`)
-							}
-						}
-					}
-				}
-				break
-
-			case 'customer.subscription.deleted':
-				{
-					const subscription = event.data.object
-					const customerId = subscription.customer.toString()
-
-					if (customerId) {
-						const customer = (await Stripe.customers.retrieve(customerId)) as StripePackage.Customer
-
-						if (customer && customer.metadata.pageSlug) {
-							const slug = customer.metadata.pageSlug
-
-							await updateStripeWebhook({
-								slug,
-								isPaid: false,
-								subscriptionEndedAt: null,
-							})
-
-							if (slug) {
-								revalidateTag(`get-page-by-slug-${slug}`)
-							}
-						}
-					}
-				}
-				break
-
-			case 'customer.subscription.updated': {
-				const subscription = event.data.object
-				const customerId = subscription.customer.toString()
-
-				if (customerId && subscription.current_period_end) {
-					const customer = (await Stripe.customers.retrieve(customerId)) as StripePackage.Customer
-
-					if (customer && customer.metadata.pageSlug) {
-						const slug = customer.metadata.pageSlug
-
-						const isScheduleToEnd = subscription.cancel_at_period_end
-
-						await updateStripeWebhook({
-							slug,
-							subscriptionEndedAt: isScheduleToEnd ? subscription.current_period_end * 1000 : null,
-						})
-
-						if (slug) {
-							revalidateTag(`get-page-by-slug-${slug}`)
-						}
-					}
-				}
-			}
-		}
+		if (slug) revalidateTag(`get-page-by-slug-${slug}`)
 
 		return new NextResponse(null, { status: 200 })
 	} catch (error) {

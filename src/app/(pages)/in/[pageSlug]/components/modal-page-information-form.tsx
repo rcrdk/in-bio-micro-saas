@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useParams } from 'next/navigation'
 import { UserPen } from 'lucide-react'
-import { useWindowSize } from 'react-haiku'
 import { toast } from 'sonner'
 
 import { updatePageInformationAction } from '@/app/actions/update-page-information'
@@ -29,7 +28,6 @@ export function ModalPageInformationForm({ initialData, currentAvatar }: Props) 
 	const [open, setOpen] = useState(false)
 
 	const { pageSlug: slug } = useParams()
-	const { width } = useWindowSize()
 
 	function handleToggleModal() {
 		setOpen((prev) => !prev)
@@ -54,7 +52,7 @@ export function ModalPageInformationForm({ initialData, currentAvatar }: Props) 
 	return (
 		<>
 			<div className="absolute top-0 right-0 rounded-full">
-				<Button variant="secondary" onClick={handleToggleModal} icon="rounded">
+				<Button variant="secondary" onClick={handleToggleModal} icon="rounded" aria-label="Editar perfil">
 					<UserPen />
 				</Button>
 			</div>
@@ -73,7 +71,7 @@ export function ModalPageInformationForm({ initialData, currentAvatar }: Props) 
 				<form onSubmit={handleSubmit} className="flex flex-col gap-8 sm:flex-row" ref={formRef}>
 					<input type="hidden" name="pageSlug" defaultValue={slug} />
 
-					<FormImage mode="user" currentImage={currentAvatar} />
+					<FormImage mode="user" currentImage={currentAvatar} error={errors?.file} />
 
 					<div className="flex grow flex-col gap-2 sm:gap-4">
 						<FormGroup>
@@ -95,7 +93,8 @@ export function ModalPageInformationForm({ initialData, currentAvatar }: Props) 
 								name="description"
 								id="description"
 								defaultValue={initialData.description}
-								rows={width < 640 ? 4 : 2}
+								rows={2}
+								className="min-h-32 sm:min-h-20"
 								error={errors?.description}
 							/>
 							<FormError message={errors?.description} />

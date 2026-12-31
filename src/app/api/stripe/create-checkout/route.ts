@@ -1,32 +1,38 @@
 import { NextResponse } from 'next/server'
 
-import { isPageOwner } from '@/http/is-page-owner'
+import { getOwnedPage } from '@/http/get-owned-page'
 import { updateStripeCustomer } from '@/http/update-stripe-customer'
 import { auth } from '@/lib/auth'
 import { env } from '@/lib/env'
 import { trackServerEvent } from '@/lib/mixpanel'
 import { Stripe } from '@/lib/stripe'
-
-type CreateCheckoutBody = {
-	metadata: { pageSlug: string }
-	isSubscription: boolean
-}
+import { createCheckoutSchema } from '@/schemas/create-checkout'
+import { canBuyPlan } from '@/utils/page-plan'
 
 export async function POST(req: Request) {
-	const { metadata, isSubscription }: CreateCheckoutBody = await req.json()
-
 	const session = await auth()
 
 	if (!session?.user || !session.user.id || !session.user.email || !session.user.name) {
 		return new NextResponse('Unauthorized.', { status: 401 })
 	}
 
+	const body = createCheckoutSchema.safeParse(await req.json().catch(() => null))
+
+	if (!body.success) {
+		return new NextResponse('Invalid request.', { status: 400 })
+	}
+
+	const { metadata, isSubscription } = body.data
 	const { id, email, name } = session.user
 
-	const isOwner = await isPageOwner(metadata.pageSlug, id)
+	const page = await getOwnedPage(metadata.pageSlug, id)
 
-	if (!isOwner) {
+	if (!page) {
 		return new NextResponse('Unauthorized.', { status: 401 })
+	}
+
+	if (!canBuyPlan(page)) {
+		return new NextResponse('This page already has a plan.', { status: 409 })
 	}
 
 	const { customerId } = await updateStripeCustomer({
@@ -43,6 +49,7 @@ export async function POST(req: Request) {
 		line_items: [{ price, quantity: 1 }],
 		mode: isSubscription ? 'subscription' : 'payment',
 		metadata,
+		...(isSubscription && { subscription_data: { metadata } }),
 		success_url: `${req.headers.get('origin')}/in/${metadata.pageSlug}`,
 		cancel_url: `${req.headers.get('origin')}/in/${metadata.pageSlug}/upgrade`,
 		payment_method_types: isSubscription ? ['card'] : ['card', 'boleto'],

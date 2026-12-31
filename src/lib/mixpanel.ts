@@ -1,6 +1,5 @@
 import Mixpanel from 'mixpanel'
 
-import { getIpData } from '@/http/get-ip-data'
 import { auth } from '@/lib/auth'
 import { env } from '@/lib/env'
 import { getHeadersData } from '@/lib/headers-data'
@@ -13,13 +12,12 @@ export async function trackServerEvent(eventName: string, properties: Record<str
 	}
 
 	const headersData = await getHeadersData()
-	const ipData = await getIpData(headersData.ip)
 	const session = await auth()
 
 	mixpanelEvent.track(eventName, {
-		$city: ipData.city,
-		$region: ipData.regionName,
-		mp_country_code: ipData.countryCode,
+		$city: headersData.city,
+		$region: headersData.region,
+		mp_country_code: headersData.country,
 		$user_id: session?.user.id,
 		$os: headersData.$os,
 		$os_version: headersData.$os_version,
@@ -38,9 +36,9 @@ export async function trackServerEvent(eventName: string, properties: Record<str
 		mixpanelEvent.people.set_once(session.user.id, {
 			$name: session.user.name,
 			$email: session.user.email,
-			$city: ipData.city,
-			$region: ipData.regionName,
-			mp_country_code: ipData.countryCode,
+			$city: headersData.city,
+			$region: headersData.region,
+			mp_country_code: headersData.country,
 		})
 	}
 }

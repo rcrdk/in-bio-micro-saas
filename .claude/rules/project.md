@@ -13,7 +13,7 @@ Public boilerplate for a micro SaaS where users create a shareable profile page 
 - **Payments**: Stripe subscriptions and one-time payments, confirmed by webhook
 - **E-mail and analytics**: Resend, Mixpanel, Google Analytics, Google Tag Manager
 - **Styling**: Tailwind CSS 4, Radix UI
-- **Tests**: none configured. Skip test steps in the shared rules until a runner is added
+- **Tests**: Vitest, in Node.js. Specs are in `__tests__/` and shared mocks in `src/mocks/`
 - **GitHub account**: `rcrdk`
 
 ## Architecture
@@ -21,6 +21,8 @@ Public boilerplate for a micro SaaS where users create a shareable profile page 
 - `src/app/(pages)/` has the routes, each with its own `components/`.
 - Forms call server actions in `src/app/actions/`. An action validates with a schema from `src/schemas/`, checks the session, calls `src/http/`, then revalidates cache tags.
 - `src/http/` reads and writes Firestore, Storage, and Stripe.
+- Every slug and project id from outside must pass `src/schemas/page-slug.ts` or `src/schemas/project-id.ts`. A slash in a Firestore id points to another document.
+- `src/utils/page-plan.ts` decides who has access and who can buy a plan. The webhook reads the subscription from Stripe instead of trusting the event.
 - Reads use `unstable_cache` with tags such as `get-page-by-slug-<slug>`. A write must revalidate the tags it affects.
 
 ## Conventions
@@ -33,6 +35,7 @@ Public boilerplate for a micro SaaS where users create a shareable profile page 
 
 - **Page**: a user's public profile. Its slug is the Firestore document id and the URL `/in/<slug>`.
 - **Project**: an item shown on a page, stored under that page.
+- **Plan**: monthly subscription (`isPaid`) or annual one-time payment of 12 months (`annualPlanEndsAt`).
 - **Trial**: free period after a page is created. When it ends without payment, only the owner can reach the page.
 
 ## Quality mode

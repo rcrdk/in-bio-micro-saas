@@ -1,7 +1,9 @@
-import { Timestamp, type WriteResult } from 'firebase-admin/firestore'
-import sharp from 'sharp'
+import 'server-only'
 
-import { DB, Storage } from '@/lib/firebase'
+import { Timestamp } from 'firebase-admin/firestore'
+
+import { deleteImage, saveImage } from '@/http/images'
+import { DB } from '@/lib/firebase'
 
 type CreateProjectRequest = {
 	slug: string
@@ -11,9 +13,10 @@ type CreateProjectRequest = {
 	description: string
 	url: string
 	file?: File
+	maxProjects: number
 }
 
-type CreateProjectResponse = WriteResult
+type CreateProjectResponse = 'created' | 'limit-reached'
 
 export async function createProject({
 	slug,
@@ -23,29 +26,41 @@ export async function createProject({
 	description,
 	url,
 	file,
+	maxProjects,
 }: CreateProjectRequest): Promise<CreateProjectResponse> {
-	let imagePath = null
+	const projects = DB.collection('pages').doc(slug).collection('projects')
 
-	if (file && file.size > 0) {
-		const storageRef = Storage.file(`projects/${slug}/${id}-${file.name}`)
-		const arrayBuffer = await file.arrayBuffer()
-		const buffer = Buffer.from(arrayBuffer)
-		const compressImage = await sharp(buffer).resize(1024).jpeg().toBuffer()
-		await storageRef.save(compressImage)
-		imagePath = storageRef.name
+	const hasFileSelected = file && file.size > 0
+	const imagePath = hasFileSelected ? await saveImage({ folder: `projects/${slug}`, file }) : null
+
+	const now = Timestamp.now().toMillis()
+
+	try {
+		const response = await DB.runTransaction(async (transaction) => {
+			const currentProjects = await transaction.get(projects.limit(maxProjects))
+
+			if (currentProjects.size >= maxProjects) return 'limit-reached'
+
+			transaction.create(projects.doc(id), {
+				id,
+				userId,
+				name,
+				description,
+				url,
+				imagePath,
+				totalClicks: 0,
+				createdAt: now,
+				updatedAt: now,
+			})
+
+			return 'created'
+		})
+
+		if (response === 'limit-reached') await deleteImage(imagePath)
+
+		return response
+	} catch (error) {
+		await deleteImage(imagePath)
+		throw error
 	}
-
-	const response = await DB.collection('pages').doc(slug).collection('projects').doc(id).set({
-		id,
-		userId,
-		name,
-		description,
-		url,
-		imagePath,
-		totalClicks: 0,
-		createdAt: Timestamp.now().toMillis(),
-		updatedAt: Timestamp.now().toMillis(),
-	})
-
-	return response
 }

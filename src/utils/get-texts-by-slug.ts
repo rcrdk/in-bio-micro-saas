@@ -3,9 +3,7 @@ import 'server-only'
 export const socialMedias = ['instagram', 'facebook', 'x', 'linkedin', 'youtube']
 
 export async function getTextsBySlug(slug: string) {
-	const fullSlug = `link-na-bio-para-${slug}`
-
-	const content = socialMedias.find((item) => fullSlug.includes(item))
+	const content = socialMedias.find((item) => slug === `link-na-bio-para-${item}`)
 
 	if (content) {
 		const capitalizeName = content.charAt(0).toUpperCase() + content.slice(1)
