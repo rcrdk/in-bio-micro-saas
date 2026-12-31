@@ -22,6 +22,9 @@ export type Props = {
 	searchParams: Promise<{ [key: string]: string | string[] | undefined }>
 }
 
+/** The page data sets the status code and redirects, so the response waits for it. */
+export const instant = false
+
 export default async function Upgrade({ params }: Props) {
 	const { pageSlug: slug } = await params
 

@@ -1,9 +1,13 @@
 import type { MetadataRoute } from 'next'
+import { cacheLife } from 'next/cache'
 
 import { env } from '@/lib/env'
 import { socialMedias } from '@/utils/get-texts-by-slug'
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+	'use cache'
+	cacheLife('max')
+
 	const socialMediaEntries: MetadataRoute.Sitemap = socialMedias.map((item) => ({
 		url: `${env.NEXT_PUBLIC_APP_URL}/recursos/link-na-bio-para-${item}`,
 		lastModified: new Date().toISOString(),

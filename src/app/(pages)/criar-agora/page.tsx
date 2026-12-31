@@ -16,6 +16,8 @@ export const metadata: Metadata = getSeoTags({
 	title: 'Finalize a criação da sua página ProjectInBio',
 })
 
+export const instant = false
+
 export default async function CreateNow({ searchParams }: Props) {
 	const { slug } = await searchParams
 

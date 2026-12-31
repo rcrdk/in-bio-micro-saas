@@ -7,6 +7,9 @@ type Props = {
 	children: React.ReactNode
 }
 
+/** The session sets the status code and redirects, so the response waits for it. */
+export const instant = false
+
 export default async function RootLayout({ children }: Props) {
 	const session = await auth()
 

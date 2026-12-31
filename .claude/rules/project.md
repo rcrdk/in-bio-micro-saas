@@ -23,7 +23,8 @@ Public boilerplate for a micro SaaS where users create a shareable profile page 
 - `src/http/` reads and writes Firestore, Storage, and Stripe.
 - Every slug and project id from outside must pass `src/schemas/page-slug.ts` or `src/schemas/project-id.ts`. A slash in a Firestore id points to another document.
 - `src/utils/page-plan.ts` decides who has access and who can buy a plan. The webhook reads the subscription from Stripe instead of trusting the event.
-- Reads use `unstable_cache` with tags such as `get-page-by-slug-<slug>`. A write must revalidate the tags it affects.
+- Cache Components is on. Request data, such as the session and search params, stays inside `<Suspense>`, except in pages that set the status code or redirect: those export `instant = false`.
+- Reads use `'use cache: remote'` with tags such as `get-page-by-slug-<slug>`. A write must revalidate the tags it affects.
 
 ## Conventions
 

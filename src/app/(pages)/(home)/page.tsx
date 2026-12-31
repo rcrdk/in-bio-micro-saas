@@ -5,10 +5,9 @@ import { Faq } from '@/components/common/faq'
 import { Footer } from '@/components/common/footer'
 import { Header } from '@/components/common/header'
 import { Pricing } from '@/components/common/pricing'
+import { TrackPageView } from '@/components/common/track-page-view'
 import { VideoPresentation } from '@/components/common/video-presentation'
-import { trackServerEvent } from '@/lib/mixpanel'
 import { getSeoTags } from '@/lib/seo'
-import { getPageTrackParams } from '@/utils/get-page-track-params'
 
 type Props = {
 	params: Promise<{ slug: string }>
@@ -23,19 +22,11 @@ export const metadata: Metadata = getSeoTags({
 	canonicalUrlRelative: '/',
 })
 
-export default async function Home({ searchParams }: Props) {
-	const searchParamsRef = await searchParams
-
-	const trackParams = getPageTrackParams(searchParamsRef)
-
-	trackServerEvent('page_view', {
-		page: 'home',
-		url: '/',
-		...trackParams,
-	})
-
+export default function Home({ searchParams }: Props) {
 	return (
 		<>
+			<TrackPageView page="home" url="/" searchParams={searchParams} />
+
 			<Header />
 			<Hero />
 			<VideoPresentation />

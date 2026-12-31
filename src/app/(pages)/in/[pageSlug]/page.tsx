@@ -26,6 +26,9 @@ type Props = {
 	searchParams: Promise<{ [key: string]: string | string[] | undefined }>
 }
 
+/** The page data sets the status code and redirects, so the response waits for it. */
+export const instant = false
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
 	const { pageSlug: slug } = await params
 	const data = await getPageBySlug(slug)
