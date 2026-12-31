@@ -45,9 +45,28 @@ export default function PrivacyPolicy() {
 					</Text>
 
 					<Text>
-						Não compartilhamos informações de identificação pessoal publicamente ou com terceiros, exceto quando exigido
-						por lei.
+						Não vendemos as suas informações. Para funcionar, o site envia dados aos serviços abaixo, e cada um recebe
+						só o que precisa:
 					</Text>
+
+					<ul className="list-disc pl-8">
+						<Text as="li">
+							Google: login, e armazenamento da sua conta, da sua página e das suas imagens no Firebase;
+						</Text>
+
+						<Text as="li">Stripe: seu nome, e-mail e dados de pagamento, quando você compra um plano;</Text>
+
+						<Text as="li">Resend: seu e-mail, para enviar o boleto;</Text>
+
+						<Text as="li">
+							Mixpanel: páginas acessadas, navegador, dispositivo e localização aproximada. Se você tem uma conta,
+							também seu nome e e-mail;
+						</Text>
+
+						<Text as="li">
+							Google Analytics e Google Tag Manager: uso do site por meio de cookies, apenas se você aceitar os cookies.
+						</Text>
+					</ul>
 
 					<Text>
 						O nosso site pode ter links para sites externos que não são operados por nós. Esteja ciente de que não temos
@@ -67,35 +86,8 @@ export default function PrivacyPolicy() {
 					<Text>
 						O uso continuado de nosso site será considerado como aceitação de nossas práticas em torno de privacidade e
 						informações pessoais. Se você tiver alguma dúvida sobre como lidamos com dados do usuário e informações
-						pessoais, entre em contacto connosco.
+						pessoais, entre em contato conosco.
 					</Text>
-
-					<ul className="list-disc pl-8">
-						<Text as="li">
-							O serviço Google AdSense que usamos para veicular publicidade usa um cookie DoubleClick para veicular
-							anúncios mais relevantes em toda a Web e limitar o número de vezes que um determinado anúncio é exibido
-							para você.
-						</Text>
-
-						<Text as="li">
-							Para mais informações sobre o Google AdSense, consulte as FAQs oficiais sobre privacidade do Google
-							AdSense.
-						</Text>
-
-						<Text as="li">
-							Utilizamos anúncios para compensar os custos de funcionamento deste site e fornecer financiamento para
-							futuros desenvolvimentos. Os cookies de publicidade comportamental usados por este site foram projetados
-							para garantir que você forneça os anúncios mais relevantes sempre que possível, rastreando anonimamente
-							seus interesses e apresentando coisas semelhantes que possam ser do seu interesse.
-						</Text>
-
-						<Text as="li">
-							Vários parceiros anunciam em nosso nome e os cookies de rastreamento de afiliados simplesmente nos
-							permitem ver se nossos clientes acessaram o site através de um dos sites de nossos parceiros, para que
-							possamos creditá-los adequadamente e, quando aplicável, permitir que nossos parceiros afiliados ofereçam
-							qualquer promoção que pode fornecê-lo para fazer uma compra.
-						</Text>
-					</ul>
 
 					<Text as="h2" variant="heading-sm">
 						Compromisso do Usuário
@@ -128,12 +120,11 @@ export default function PrivacyPolicy() {
 					</Text>
 
 					<Text>
-						Esperemos que esteja esclarecido e, como mencionado anteriormente, se houver algo que você não tem certeza
-						se precisa ou não, geralmente é mais seguro deixar os cookies ativados, caso interaja com um dos recursos
-						que você usa em nosso site.
+						Esperemos que esteja esclarecido e, como mencionado anteriormente, se ainda houver alguma dúvida, entre em
+						contato conosco.
 					</Text>
 
-					<Text>Esta política é efetiva a partir de 31 de janeiro de 2025</Text>
+					<Text>Esta política é efetiva a partir de 30 de dezembro de 2026</Text>
 				</div>
 			</Container>
 

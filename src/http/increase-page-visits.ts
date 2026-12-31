@@ -1,19 +1,16 @@
-'use server'
+import 'server-only'
 
 import { FieldValue } from 'firebase-admin/firestore'
 
 import { DB } from '@/lib/firebase'
 
+/** Runs after the response, so a failure only loses one visit. */
 export async function increasePageVisits(slug: string) {
-	const pageRef = DB.collection('pages').doc(slug)
-
-	await DB.runTransaction(async (transaction) => {
-		const page = await transaction.get(pageRef)
-
-		if (!page.exists) return
-
-		transaction.update(pageRef, {
-			totalVisits: FieldValue.increment(1),
-		})
-	})
+	try {
+		await DB.collection('pages')
+			.doc(slug)
+			.update({ totalVisits: FieldValue.increment(1) })
+	} catch (error) {
+		console.error('Failed to count page visit', error)
+	}
 }

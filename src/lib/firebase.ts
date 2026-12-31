@@ -24,6 +24,14 @@ if (isFirebaseNotInitialized) {
 export const DB = getFirestore()
 export const Storage = getStorage().bucket()
 
+const URL_WINDOW_IN_MS = 1000 * 60 * 60 * 24 * 3
+
+/**
+ * The signature depends only on the path and the expiration. Rounding the expiration keeps the same URL for three days,
+ * so browsers and the image optimizer can cache it. The URL is always valid for at least three more days.
+ */
+const getUrlExpiration = () => (Math.floor(Date.now() / URL_WINDOW_IN_MS) + 2) * URL_WINDOW_IN_MS
+
 export async function getDownloadUrlFromPath(path?: string | null) {
 	if (!path) return
 
@@ -31,7 +39,7 @@ export async function getDownloadUrlFromPath(path?: string | null) {
 
 	const [url] = await file.getSignedUrl({
 		action: 'read',
-		expires: Date.now() + 1000 * 60 * 60 * 24 * 7,
+		expires: getUrlExpiration(),
 	})
 
 	return url

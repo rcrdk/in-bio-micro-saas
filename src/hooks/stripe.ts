@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { loadStripe, type Stripe } from '@stripe/stripe-js'
+import { toast } from 'sonner'
 
 import { env } from '@/lib/env'
 
@@ -8,49 +9,55 @@ type CreateStripeCheckout = {
 	isSubscription: boolean
 }
 
+const postJson = async (url: string, body?: unknown) => {
+	const response = await fetch(url, {
+		method: 'POST',
+		headers: {
+			'Content-Type': 'application/json',
+		},
+		body: JSON.stringify(body),
+	})
+
+	if (!response.ok) throw new Error(`Request to ${url} failed with status ${response.status}`)
+
+	return response.json()
+}
+
 export function useStripe() {
 	const [stripe, setStripe] = useState<Stripe | null>(null)
 
 	useEffect(() => {
 		async function loadStripeAsync() {
-			const stripeInstance = await loadStripe(env.NEXT_PUBLIC_STRIPE_PUBLIC_KEY)
-			setStripe(stripeInstance)
+			try {
+				const stripeInstance = await loadStripe(env.NEXT_PUBLIC_STRIPE_PUBLIC_KEY)
+				setStripe(stripeInstance)
+			} catch (error) {
+				console.error(error)
+			}
 		}
 
 		loadStripeAsync()
 	}, [])
 
+	/** Throws on failure. The caller shows the message. */
 	async function createStripeCheckout({ metadata, isSubscription }: CreateStripeCheckout) {
-		try {
-			const response = await fetch('/api/stripe/create-checkout', {
-				method: 'POST',
-				headers: {
-					'Content-Type': 'application/json',
-				},
-				body: JSON.stringify({ metadata, isSubscription }),
-			})
+		if (!stripe) throw new Error('Stripe is not loaded')
 
-			const data = await response.json()
+		const { sessionId } = await postJson('/api/stripe/create-checkout', { metadata, isSubscription })
+		const { error } = await stripe.redirectToCheckout({ sessionId })
 
-			await stripe?.redirectToCheckout({
-				sessionId: data.sessionId,
-			})
-		} catch (error) {
-			console.error(error)
-		}
+		if (error) throw new Error(error.message)
 	}
 
 	async function createStripePortal() {
-		const response = await fetch('/api/stripe/create-portal', {
-			method: 'POST',
-			headers: {
-				'Content-Type': 'application/json',
-			},
-		})
+		try {
+			const { url } = await postJson('/api/stripe/create-portal')
 
-		const data = await response.json()
-
-		window.location.href = data.url
+			window.location.href = url
+		} catch (error) {
+			console.error(error)
+			toast.error('Ocorreu um erro ao abrir os pagamentos. Tente mais tarde.', { id: 'stripe-portal' })
+		}
 	}
 
 	return {

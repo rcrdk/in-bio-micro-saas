@@ -1,11 +1,9 @@
 import 'server-only'
 
-import { DB } from '@/lib/firebase'
+import { getOwnedPage } from '@/http/get-owned-page'
 
 export async function isPageOwner(slug: string, userId?: string) {
-	if (!userId) return false
+	const page = await getOwnedPage(slug, userId)
 
-	const snapshot = await DB.collection('pages').doc(slug).get()
-
-	return snapshot.data()?.userId === userId
+	return !!page
 }

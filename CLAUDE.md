@@ -12,10 +12,9 @@ pnpm test:ts        # Typecheck
 pnpm lint           # ESLint
 pnpm lint:fix       # ESLint, changes files
 pnpm format:check   # Prettier
+pnpm test:run       # Tests
 pnpm build          # Production build. Needs the environment variables
 ```
-
-There are no automated tests.
 
 ## Structure
 

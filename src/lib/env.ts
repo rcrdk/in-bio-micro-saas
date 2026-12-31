@@ -17,11 +17,12 @@ export const env = createEnv({
 		STRIPE_PAYMENT_PRICE_ID: z.string(),
 		STRIPE_SUBSCRIPTION_PRICE_ID: z.string(),
 		RESEND_SECRET_KEY: z.string(),
+		RESEND_FROM_EMAIL: z.string(),
 		MIXPANEL_SECRET: z.string().optional(),
 	},
 
 	shared: {
-		NEXT_PUBLIC_APP_URL: z.string(),
+		NEXT_PUBLIC_APP_URL: z.url({ protocol: /^https?$/ }),
 		NEXT_PUBLIC_STRIPE_PUBLIC_KEY: z.string(),
 		NEXT_PUBLIC_TRIAL_DAYS: z.coerce.number(),
 		NEXT_PUBLIC_MAX_PROJECTS: z.coerce.number(),
@@ -48,6 +49,7 @@ export const env = createEnv({
 		NEXT_PUBLIC_GOOGLE_ANALYTICS: process.env.NEXT_PUBLIC_GOOGLE_ANALYTICS,
 		NEXT_PUBLIC_GOOGLE_TAG_MANAGER: process.env.NEXT_PUBLIC_GOOGLE_TAG_MANAGER,
 		RESEND_SECRET_KEY: process.env.RESEND_SECRET_KEY,
+		RESEND_FROM_EMAIL: process.env.RESEND_FROM_EMAIL,
 		MIXPANEL_SECRET: process.env.MIXPANEL_SECRET,
 	},
 })

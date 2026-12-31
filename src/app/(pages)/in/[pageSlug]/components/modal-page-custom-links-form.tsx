@@ -70,12 +70,21 @@ export function ModalPageCustomLinksForm({ customLinks }: Props) {
 						</Text>
 
 						<FormGroup>
-							<Input placeholder="Informe um nome" name="title1" id="title1" defaultValue={customLinks.link1.title} />
+							<Input
+								placeholder="Informe um nome"
+								aria-label="Nome do link 1"
+								name="title1"
+								id="title1"
+								defaultValue={customLinks.link1.title}
+								error={errors?.title1}
+							/>
+							<FormError message={errors?.title1} floating />
 						</FormGroup>
 
 						<FormGroup className="grow">
 							<Input
 								placeholder="Informe um link"
+								aria-label="Endereço do link 1"
 								name="url1"
 								id="url1"
 								defaultValue={customLinks.link1.url}
@@ -91,12 +100,21 @@ export function ModalPageCustomLinksForm({ customLinks }: Props) {
 						</Text>
 
 						<FormGroup>
-							<Input placeholder="Informe um nome" name="title2" id="title2" defaultValue={customLinks.link2.title} />
+							<Input
+								placeholder="Informe um nome"
+								aria-label="Nome do link 2"
+								name="title2"
+								id="title2"
+								defaultValue={customLinks.link2.title}
+								error={errors?.title2}
+							/>
+							<FormError message={errors?.title2} floating />
 						</FormGroup>
 
 						<FormGroup className="grow">
 							<Input
 								placeholder="Informe um link"
+								aria-label="Endereço do link 2"
 								name="url2"
 								id="url2"
 								defaultValue={customLinks.link2.url}
@@ -112,12 +130,21 @@ export function ModalPageCustomLinksForm({ customLinks }: Props) {
 						</Text>
 
 						<FormGroup>
-							<Input placeholder="Informe um nome" name="title3" id="title3" defaultValue={customLinks.link3.title} />
+							<Input
+								placeholder="Informe um nome"
+								aria-label="Nome do link 3"
+								name="title3"
+								id="title3"
+								defaultValue={customLinks.link3.title}
+								error={errors?.title3}
+							/>
+							<FormError message={errors?.title3} floating />
 						</FormGroup>
 
 						<FormGroup className="grow">
 							<Input
 								placeholder="Informe um link"
+								aria-label="Endereço do link 3"
 								name="url3"
 								id="url3"
 								defaultValue={customLinks.link3.url}

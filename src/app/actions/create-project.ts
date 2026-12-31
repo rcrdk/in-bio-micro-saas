@@ -4,8 +4,9 @@ import { randomUUID } from 'node:crypto'
 import { revalidateTag } from 'next/cache'
 
 import { createProject } from '@/http/create-project'
-import { isPageOwner } from '@/http/is-page-owner'
+import { getPageEditError } from '@/http/get-page-edit-error'
 import { auth } from '@/lib/auth'
+import { env } from '@/lib/env'
 import { createProjectSchema } from '@/schemas/create-project'
 import { actionsMessages } from '@/utils/actions-messages'
 
@@ -35,17 +36,17 @@ export async function createProjectAction(data: FormData) {
 	const { name, description, url, pageSlug: slug, file } = result.data
 
 	try {
-		const isOwner = await isPageOwner(slug, session.user.id)
+		const editError = await getPageEditError(slug, session.user.id)
 
-		if (!isOwner) {
+		if (editError) {
 			return {
 				success: false,
-				message: actionsMessages.errors.UNAUTHORIZED,
+				message: editError,
 				errors: null,
 			}
 		}
 
-		await createProject({
+		const response = await createProject({
 			slug,
 			userId: session.user.id!,
 			id: randomUUID(),
@@ -53,10 +54,21 @@ export async function createProjectAction(data: FormData) {
 			description,
 			url,
 			file,
+			maxProjects: env.NEXT_PUBLIC_MAX_PROJECTS,
 		})
 
+		if (response === 'limit-reached') {
+			return {
+				success: false,
+				message: actionsMessages.errors.PROJECTS_LIMIT,
+				errors: null,
+			}
+		}
+
 		revalidateTag(`get-projects-${slug}`)
-	} catch {
+	} catch (error) {
+		console.error(error)
+
 		return {
 			success: false,
 			message: actionsMessages.errors.UNEXPECTED,

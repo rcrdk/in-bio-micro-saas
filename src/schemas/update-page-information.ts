@@ -1,8 +1,11 @@
 import { z } from 'zod'
 
+import { imageFileSchema } from '@/schemas/image-file'
+import { pageSlugSchema } from '@/schemas/page-slug'
+
 export const pageDataSchema = z.object({
-	pageSlug: z.string().min(1, 'Informe o link da página'),
-	name: z.string().min(1, 'Informe um nome'),
-	description: z.string().min(1, 'Informe uma introdução'),
-	file: z.custom<File>().optional(),
+	pageSlug: pageSlugSchema,
+	name: z.string().trim().min(1, 'Informe um nome').max(100, 'Use no máximo 100 caracteres'),
+	description: z.string().trim().min(1, 'Informe uma introdução').max(500, 'Use no máximo 500 caracteres'),
+	file: imageFileSchema,
 })
