@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useState, useSyncExternalStore } from 'react'
 import Link from 'next/link'
 import { GoogleAnalytics, GoogleTagManager } from '@next/third-parties/google'
 
@@ -16,6 +16,16 @@ type Consent = 'accepted' | 'rejected'
 
 const isConsent = (value: string | null): value is Consent => value === 'accepted' || value === 'rejected'
 
+const subscribe = () => () => undefined
+
+const getSavedConsent = () => {
+	const savedConsent = localStorage.getItem(STORAGE_KEY)
+
+	return isConsent(savedConsent) ? savedConsent : 'pending'
+}
+
+const getServerConsent = () => 'loading' as const
+
 function Analytics() {
 	if (process.env.NODE_ENV !== 'production') return null
 
@@ -29,17 +39,14 @@ function Analytics() {
 }
 
 export function CookieConsent() {
-	const [consent, setConsent] = useState<Consent | 'loading' | 'pending'>('loading')
+	const savedConsent = useSyncExternalStore(subscribe, getSavedConsent, getServerConsent)
+	const [choice, setChoice] = useState<Consent | null>(null)
+	const consent = choice ?? savedConsent
 
-	function handleChoice(choice: Consent) {
-		localStorage.setItem(STORAGE_KEY, choice)
-		setConsent(choice)
+	function handleChoice(newChoice: Consent) {
+		localStorage.setItem(STORAGE_KEY, newChoice)
+		setChoice(newChoice)
 	}
-
-	useEffect(() => {
-		const savedConsent = localStorage.getItem(STORAGE_KEY)
-		setConsent(isConsent(savedConsent) ? savedConsent : 'pending')
-	}, [])
 
 	if (!hasAnalytics) return null
 	if (consent === 'accepted') return <Analytics />

@@ -66,7 +66,7 @@ export async function POST(req: NextRequest) {
 	try {
 		const slug = await handleEvent(event)
 
-		if (slug) revalidateTag(`get-page-by-slug-${slug}`)
+		if (slug) revalidateTag(`get-page-by-slug-${slug}`, { expire: 0 })
 
 		return new NextResponse(null, { status: 200 })
 	} catch (error) {

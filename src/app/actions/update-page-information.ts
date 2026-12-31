@@ -1,6 +1,6 @@
 'use server'
 
-import { revalidateTag } from 'next/cache'
+import { updateTag } from 'next/cache'
 
 import { getPageEditError } from '@/http/get-page-edit-error'
 import { updatePageInformation } from '@/http/update-page-information'
@@ -51,8 +51,8 @@ export async function updatePageInformationAction(data: FormData) {
 			file,
 		})
 
-		revalidateTag(`get-page-by-slug-${slug}`)
-		revalidateTag(`get-page-by-user-id-${session.user.id}`)
+		updateTag(`get-page-by-slug-${slug}`)
+		updateTag(`get-page-by-user-id-${session.user.id}`)
 	} catch (error) {
 		console.error(error)
 

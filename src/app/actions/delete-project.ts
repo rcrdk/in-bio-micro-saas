@@ -1,6 +1,6 @@
 'use server'
 
-import { revalidateTag } from 'next/cache'
+import { updateTag } from 'next/cache'
 
 import { deleteProject } from '@/http/delete-project'
 import { isPageOwner } from '@/http/is-page-owner'
@@ -49,7 +49,7 @@ export async function deleteProjectAction(data: FormData) {
 			projectId,
 		})
 
-		revalidateTag(`get-projects-${slug}`)
+		updateTag(`get-projects-${slug}`)
 	} catch (error) {
 		console.error(error)
 

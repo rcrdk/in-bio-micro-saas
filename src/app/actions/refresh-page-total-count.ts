@@ -1,6 +1,6 @@
 'use server'
 
-import { revalidateTag } from 'next/cache'
+import { updateTag } from 'next/cache'
 
 import { isPageOwner } from '@/http/is-page-owner'
 import { auth } from '@/lib/auth'
@@ -16,6 +16,6 @@ export async function refreshPageVisitsCounterAction(slug: string) {
 
 	if (!isOwner) return
 
-	revalidateTag(`get-page-by-slug-${result.data}`)
-	revalidateTag(`get-projects-${result.data}`)
+	updateTag(`get-page-by-slug-${result.data}`)
+	updateTag(`get-projects-${result.data}`)
 }

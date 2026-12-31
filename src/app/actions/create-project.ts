@@ -1,7 +1,7 @@
 'use server'
 
 import { randomUUID } from 'node:crypto'
-import { revalidateTag } from 'next/cache'
+import { updateTag } from 'next/cache'
 
 import { createProject } from '@/http/create-project'
 import { getPageEditError } from '@/http/get-page-edit-error'
@@ -65,7 +65,7 @@ export async function createProjectAction(data: FormData) {
 			}
 		}
 
-		revalidateTag(`get-projects-${slug}`)
+		updateTag(`get-projects-${slug}`)
 	} catch (error) {
 		console.error(error)
 
