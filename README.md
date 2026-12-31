@@ -1,4 +1,5 @@
 # 🪪 ProjectInBio Micro SaaS
+
 ProjectInBio serves as a micro SaaS boilerplate, in this case users can create their own shareble page to use on social media such as Linkedin, GitHub, Instagram and others. This app was developed during my studies about micro SaaS app at [Rocketseat](https://www.rocketseat.com.br/).
 
 <img alt="ProjectInBio Micro SaaS App Preview" src="https://github.com/rcrdk/in-bio-micro-saas/blob/main/public/app-preview.png?raw=true" />
@@ -6,19 +7,27 @@ ProjectInBio serves as a micro SaaS boilerplate, in this case users can create t
 ## 📋 Features
 
 **Public Pages:**
+
 - **Home:** The main landing page showcasing the product, including a hero section, video presentation, pricing details, and FAQs.
 - **Create Your Page:** A secondary landing page similar to the home page but featuring an input field for users to enter a custom slug. Submitting the form directs them to social login to proceed.
 - **Resources:** A landing page optimized for programmatic SEO, targeting specific social networks to promote the service.
 - **Pages:** Public profile pages created by users, displaying their avatar, name, introduction, social media links, and custom links. Users can also showcase their projects.
 
 **Private Pages:**
+
 - **Create Now:** After social login, users complete their profile setup by entering a unique slug.
 - **Profile:** A private version of the public profile with additional features, including edit buttons for all data, page visit analytics, and project click insights. If the user is in the trial period, a top bar prompts them to upgrade.
-- **Upgrade:** If the trial period expires and the user has no active payment or subscription, this page is displayed to select a plan via Stripe.
+- **Upgrade:** If the trial period expires and the user has no active payment or subscription, this page is displayed to select a plan via Stripe. Only the owner can open it.
+
+**Plans:**
+
+- **Monthly:** a Stripe subscription. The page stays active while the subscription is active or Stripe is retrying a charge.
+- **Annual:** a one-time payment, by card or boleto, that lasts 12 months and does not renew. The owner can renew it from 30 days before the end, without losing the remaining days.
 
 ---
 
 **Development:**
+
 - **Next.js 15 & React 19:** uses the App Router with Server Components for improved performance. Implements `unstable_cache` to optimize API usage.
 - **Mixpanel Analytics:** tracks user interactions on the server side and provides custom reports on app activity.
 - **Google Tag Manager & Google Analytics:** enables custom tracking tags and client-side interaction tracking for detailed analytics.
@@ -26,7 +35,7 @@ ProjectInBio serves as a micro SaaS boilerplate, in this case users can create t
 - **Firebase:** utilizes Firestore for data persistence and Storage for file management.
 
 ## ⚙️ Tech Stack and tools
-<img alt="Turborepo" src="https://img.shields.io/badge/-Turborepo-05122A?style=flat&logo=turborepo" />&nbsp;
+
 <img alt="PNPM" src="https://img.shields.io/badge/-PNPM-05122A?style=flat&logo=pnpm" />&nbsp;
 <img alt="React" src="https://img.shields.io/badge/-React-05122A?style=flat&logo=react" />&nbsp;
 <img alt="Next.js" src="https://img.shields.io/badge/-Next.js%2015%20with%20App%20Router-05122A?style=flat&logo=next.js" />&nbsp;
@@ -53,13 +62,13 @@ ProjectInBio serves as a micro SaaS boilerplate, in this case users can create t
 <details>
 	<summary style="font-weight:bold;">1️⃣ Stripe</summary>
 
-   1. [Create and setup](https://dashboard.stripe.com/) your account.
-   2. Set test mode on.
-   3. Create a product with two prices: a recurring by month and a one-off (charge a one-time fee).
-   4. Copy both prices ids and paste on env: recurring on `STRIPE_SUBSCRIPTION_PRICE_ID` and one-off on `STRIPE_PAYMENT_PRICE_ID`.
-   5. Access `Settings / Billing / Customer Portal` and activate this resource.
-   6. Access `Developers / API Keys` and copy both publishable and secret key and paste it respectively on `NEXT_PUBLIC_STRIPE_PUBLIC_KEY` and `STRIPE_SECRET_KEY` env variables. 
-   7. To get started with listening events, check out the below section [Listen to Stripe events](#listen-to-stripe-events)
+1.  [Create and setup](https://dashboard.stripe.com/) your account.
+2.  Set test mode on.
+3.  Create a product with two prices: a recurring by month and a one-off (charge a one-time fee).
+4.  Copy both prices ids and paste on env: recurring on `STRIPE_SUBSCRIPTION_PRICE_ID` and one-off on `STRIPE_PAYMENT_PRICE_ID`.
+5.  Access `Settings / Billing / Customer Portal` and activate this resource.
+6.  Access `Developers / API Keys` and copy both publishable and secret key and paste it respectively on `NEXT_PUBLIC_STRIPE_PUBLIC_KEY` and `STRIPE_SECRET_KEY` env variables.
+7.  To get started with listening events, check out the below section [Listen to Stripe events](#listen-to-stripe-events)
 </details>
 
 ---
@@ -87,6 +96,7 @@ ProjectInBio serves as a micro SaaS boilerplate, in this case users can create t
       2. Copy the value of `private_key` to `FIREBASE_PRIVATE_KEY` env variable
       3. Copy the value of `client_email` to `FIREBASE_CLIENT_EMAIL` env variable
    4. Access the Storage section and copy the bucket base url, something like `gs://in-bio-micro-saas.firebasestorage.app` and paste on `FIREBASE_STORAGE_BUCKET` env variable without `gs://`
+   5. Publish [firestore.rules](firestore.rules) and [storage.rules](storage.rules) on the `Rules` tab of each service. They block direct access. Without them, a database created in test mode is open to anyone.
 </details>
 
 ---
@@ -104,10 +114,11 @@ ProjectInBio serves as a micro SaaS boilerplate, in this case users can create t
 <details>
 	<summary style="font-weight:bold;">5️⃣ Misc env</summary>
   
-   1. `NEXT_PUBLIC_APP_URL`: define your base domain or simply `http://localhost:3000`
+   1. `NEXT_PUBLIC_APP_URL`: define your base domain, with `https://`, or simply `http://localhost:3000`
    2. `NEXT_PUBLIC_TRIAL_DAYS`: define the number of days that new users can get free access.
    3. `NEXT_PUBLIC_MAX_PROJECTS`: define amax number of projects per page.
    4. `AUTH_SECRET` define a random UUID used on Auth.js.
+   5. `RESEND_SECRET_KEY` and `RESEND_FROM_EMAIL`: API key and sender used to e-mail the boleto. The sender's domain must be verified on [Resend](https://resend.com/domains).
 </details>
 
 ---
@@ -117,10 +128,10 @@ ProjectInBio serves as a micro SaaS boilerplate, in this case users can create t
 <details>
 	<summary style="font-weight:bold;">1️⃣ Localhost</summary>
 
-   1. Install [Stripe CLI](https://docs.stripe.com/stripe-cli#install).
-   2. Sign in with your account and follow th steps: `stripe login`
-   3. Forward events to webhook: `stripe listen --forward-to localhost:3000/api/stripe/webhook`
-   4. After running the last command, you will receive on terminal a webhook secret key that you can paste on `STRIPE_WEBHOOK_SECRET` env variable.
+1.  Install [Stripe CLI](https://docs.stripe.com/stripe-cli#install).
+2.  Sign in with your account and follow th steps: `stripe login`
+3.  Forward events to webhook: `stripe listen --forward-to localhost:3000/api/stripe/webhook`
+4.  After running the last command, you will receive on terminal a webhook secret key that you can paste on `STRIPE_WEBHOOK_SECRET` env variable.
 </details>
 
 ---
@@ -128,16 +139,38 @@ ProjectInBio serves as a micro SaaS boilerplate, in this case users can create t
 <details>
 	<summary style="font-weight:bold;">2️⃣ Production</summary>
 
-   1. Access `Developers / Webhooks`
-   2. Add an endpoint `https://<YOUR_DOMAIN>/api/stripe/webhook` and listen to these four events:
-   	- customer.subscription.updated
-   	- checkout.session.completed
-   	- checkout.session.async_payment_succeeded
-   	- customer.subscription.deleted	
-   3. Set `STRIPE_WEBHOOK_SECRET` env with 'Signing secret' on endpoint details page.
+1.  Access `Developers / Webhooks`
+2.  Add an endpoint `https://<YOUR_DOMAIN>/api/stripe/webhook` and listen to these four events:
+
+- customer.subscription.updated
+- checkout.session.completed
+- checkout.session.async_payment_succeeded
+- customer.subscription.deleted
+
+3.  Set `STRIPE_WEBHOOK_SECRET` env with 'Signing secret' on endpoint details page.
 </details>
 
 ---
 
+### Checks
+
+```bash
+pnpm format:check
+pnpm lint
+pnpm test:ts   # Types
+pnpm test:run  # Tests
+```
+
+The same checks and a build run on GitHub Actions for each pull request.
+
+---
+
 ## 🎨 Figma
+
 The UI design was provided by Rocketseat, [check it out](https://www.figma.com/community/file/1456727135365574424).
+
+---
+
+## 📄 License
+
+The source code is under the [MIT License](LICENSE). The UI design belongs to Rocketseat and is not included. The agent-kit files in `.claude/` keep the licenses listed in [their credits](.claude/skills/rcrdk-licenses.md).

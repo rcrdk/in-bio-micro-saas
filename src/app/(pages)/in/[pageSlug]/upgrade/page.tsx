@@ -1,14 +1,20 @@
 import type { Metadata } from 'next'
+import { notFound, redirect } from 'next/navigation'
 
 import { AvailablePlans } from '@/app/(pages)/in/[pageSlug]/upgrade/components/available-plans'
 import { Header } from '@/components/common/header'
 import { Container } from '@/components/ui/container'
 import { Text } from '@/components/ui/text'
+import { getOwnedPage } from '@/http/get-owned-page'
+import { auth } from '@/lib/auth'
 import { trackServerEvent } from '@/lib/mixpanel'
 import { getSeoTags } from '@/lib/seo'
+import { pageSlugSchema } from '@/schemas/page-slug'
+import { canBuyPlan } from '@/utils/page-plan'
 
 export const metadata: Metadata = getSeoTags({
 	title: 'Upgrade da página ProjectInBio',
+	extraTags: { robots: { index: false } },
 })
 
 export type Props = {
@@ -18,6 +24,14 @@ export type Props = {
 
 export default async function Upgrade({ params }: Props) {
 	const { pageSlug: slug } = await params
+
+	if (!pageSlugSchema.safeParse(slug).success) return notFound()
+
+	const session = await auth()
+	const page = await getOwnedPage(slug, session?.user?.id)
+
+	if (!page) return notFound()
+	if (!canBuyPlan(page)) return redirect(`/in/${slug}`)
 
 	trackServerEvent('page_view', {
 		page: 'upgrade',

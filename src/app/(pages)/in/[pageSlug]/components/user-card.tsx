@@ -1,15 +1,6 @@
-/* eslint-disable prettier/prettier */
-import {
-	Facebook,
-	Github,
-	Instagram,
-	Linkedin,
-	Twitter,
-	User,
-	Youtube,
-} from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
+import { Facebook, Github, Instagram, Linkedin, Twitter, User, Youtube } from 'lucide-react'
 
 import { ModalPageCustomLinksForm } from '@/app/(pages)/in/[pageSlug]/components/modal-page-custom-links-form'
 import { ModalPageInformationForm } from '@/app/(pages)/in/[pageSlug]/components/modal-page-information-form'
@@ -35,17 +26,17 @@ export async function UserCard({ data, isOwner }: Props) {
 	function renderSocialNetwork(socialNetwork: keyof PageSocialMediaLinks) {
 		switch (socialNetwork) {
 			case 'github':
-				return { icon: <Github />, url: 'https://github.com' }
+				return { label: 'GitHub', icon: <Github />, url: 'https://github.com' }
 			case 'linkedin':
-				return { icon: <Linkedin />, url: 'https://linkedin.com/in' }
+				return { label: 'LinkedIn', icon: <Linkedin />, url: 'https://linkedin.com/in' }
 			case 'twitter':
-				return { icon: <Twitter />, url: 'https://x.com' }
+				return { label: 'X', icon: <Twitter />, url: 'https://x.com' }
 			case 'instagram':
-				return { icon: <Instagram />, url: 'https://instagram.com' }
+				return { label: 'Instagram', icon: <Instagram />, url: 'https://instagram.com' }
 			case 'youtube':
-				return { icon: <Youtube />, url: 'https://youtube.com' }
+				return { label: 'YouTube', icon: <Youtube />, url: 'https://youtube.com' }
 			case 'facebook':
-				return { icon: <Facebook />, url: 'https://facebook.com' }
+				return { label: 'Facebook', icon: <Facebook />, url: 'https://facebook.com' }
 		}
 	}
 
@@ -69,12 +60,7 @@ export async function UserCard({ data, isOwner }: Props) {
 					<User className="size-16 opacity-30" />
 				)}
 
-				{isOwner && (
-					<ModalPageInformationForm
-						initialData={data}
-						currentAvatar={currentPageAvatar}
-					/>
-				)}
+				{isOwner && <ModalPageInformationForm initialData={data} currentAvatar={currentPageAvatar} />}
 			</div>
 
 			<div className="flex w-full flex-col gap-5">
@@ -85,9 +71,7 @@ export async function UserCard({ data, isOwner }: Props) {
 						</Text>
 					)}
 
-					{data.description && (
-						<Text className="text-white opacity-40">{data.description}</Text>
-					)}
+					{data.description && <Text className="text-white opacity-40">{data.description}</Text>}
 				</div>
 
 				{shouldDisplaySocialMediaLinks && (
@@ -95,17 +79,13 @@ export async function UserCard({ data, isOwner }: Props) {
 						<div className="from-card-background via-card-border to-card-background h-px bg-linear-to-r" />
 
 						<div className="flex flex-col gap-2">
-							<Text
-								as="span"
-								variant="body-sm"
-								className="font-medium uppercase select-none"
-							>
+							<Text as="span" variant="body-sm" className="font-medium uppercase select-none">
 								Redes sociais
 							</Text>
 
 							<div className="flex flex-wrap gap-2">
 								{socialMedia.map(([network, slug]) => {
-									const { icon, url } = renderSocialNetwork(network)
+									const { icon, label, url } = renderSocialNetwork(network)
 
 									return (
 										<Button
@@ -114,6 +94,7 @@ export async function UserCard({ data, isOwner }: Props) {
 											href={`${url}/${slug}`}
 											target="_blank"
 											key={network}
+											aria-label={label}
 											icon
 										>
 											{icon}
@@ -121,9 +102,7 @@ export async function UserCard({ data, isOwner }: Props) {
 									)
 								})}
 
-								{isOwner && (
-									<ModalPageSocialLinksForm socialMedia={data.socialMedia} />
-								)}
+								{isOwner && <ModalPageSocialLinksForm socialMedia={data.socialMedia} />}
 							</div>
 						</div>
 					</>
@@ -147,9 +126,7 @@ export async function UserCard({ data, isOwner }: Props) {
 									</Button>
 								))}
 
-								{isOwner && (
-									<ModalPageCustomLinksForm customLinks={data.customLinks} />
-								)}
+								{isOwner && <ModalPageCustomLinksForm customLinks={data.customLinks} />}
 							</div>
 						</div>
 					</>

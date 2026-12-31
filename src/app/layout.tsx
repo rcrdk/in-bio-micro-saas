@@ -3,12 +3,10 @@
 import '@/styles/globals.css'
 
 import { Red_Hat_Display as RedHatDisplay } from 'next/font/google'
-import { GoogleAnalytics, GoogleTagManager } from '@next/third-parties/google'
 import { CircleAlert, CircleCheck, Info } from 'lucide-react'
 import { Toaster } from 'sonner'
 
-import Cookies from '@/components/ui/cookies'
-import { env } from '@/lib/env'
+import { CookieConsent } from '@/components/common/cookie-consent'
 
 const redHatDisplay = RedHatDisplay({
 	subsets: ['latin'],
@@ -48,16 +46,8 @@ export default function RootLayout({
 					}}
 				/>
 
-				<Cookies />
+				<CookieConsent />
 			</body>
-
-			{process.env.NODE_ENV === 'production' && (
-				<>
-					{env.NEXT_PUBLIC_GOOGLE_ANALYTICS && <GoogleAnalytics gaId={env.NEXT_PUBLIC_GOOGLE_ANALYTICS} />}
-
-					{env.NEXT_PUBLIC_GOOGLE_TAG_MANAGER && <GoogleTagManager gtmId={env.NEXT_PUBLIC_GOOGLE_TAG_MANAGER} />}
-				</>
-			)}
 		</html>
 	)
 }

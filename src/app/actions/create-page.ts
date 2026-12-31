@@ -5,12 +5,16 @@ import dayjs from 'dayjs'
 import { Timestamp } from 'firebase-admin/firestore'
 
 import { createPage } from '@/http/create-page'
-import { verifyPageSlugExistence } from '@/http/verify-page-slug-existence'
 import { auth } from '@/lib/auth'
 import { env } from '@/lib/env'
 import { trackServerEvent } from '@/lib/mixpanel'
 import { createPageSchema } from '@/schemas/create-page'
 import { actionsMessages } from '@/utils/actions-messages'
+
+const CREATE_PAGE_ERRORS = {
+	'slug-in-use': actionsMessages.errors.PAGE_SLUG_IN_USE,
+	'user-has-page': actionsMessages.errors.PAGE_ALREADY_CREATED,
+} as const
 
 export async function createPageAction(data: FormData) {
 	const result = createPageSchema.safeParse(Object.fromEntries(data))
@@ -20,7 +24,7 @@ export async function createPageAction(data: FormData) {
 
 		return {
 			success: false,
-			message: actionsMessages.errors.PAGE_EMPTY_SLUG,
+			message: actionsMessages.errors.PAGE_INVALID_SLUG,
 			errors,
 		}
 	}
@@ -38,31 +42,33 @@ export async function createPageAction(data: FormData) {
 	const { slug } = result.data
 
 	try {
-		const slugAlreadyInUse = await verifyPageSlugExistence(slug)
-
-		if (slugAlreadyInUse) {
-			return {
-				success: false,
-				message: actionsMessages.errors.PAGE_SLUG_IN_USE,
-				errors: null,
-			}
-		}
-
 		const trialEndsAt = dayjs(Timestamp.now().toMillis()).add(env.NEXT_PUBLIC_TRIAL_DAYS, 'days').valueOf()
 
-		await createPage({
+		const response = await createPage({
 			slug,
 			name: session.user.name!,
 			userId: session.user.id!,
 			trialEndsAt,
 		})
 
+		if (response !== 'created') {
+			return {
+				success: false,
+				message: CREATE_PAGE_ERRORS[response],
+				errors: null,
+			}
+		}
+
 		trackServerEvent('page_created', {
 			url: `/in/${slug}`,
 		})
 
+		// A visit before the page existed leaves "not found" in the cache.
+		revalidateTag(`get-page-by-slug-${slug}`)
 		revalidateTag(`get-page-by-user-id-${session.user.id}`)
-	} catch {
+	} catch (error) {
+		console.error(error)
+
 		return {
 			success: false,
 			message: actionsMessages.errors.PAGE_SLUG_CREATE,

@@ -2,6 +2,7 @@
 
 import { revalidateTag } from 'next/cache'
 
+import { getPageEditError } from '@/http/get-page-edit-error'
 import { updatePageSocialMedia } from '@/http/update-page-social-media'
 import { auth } from '@/lib/auth'
 import { pageSocialMediaSchema } from '@/schemas/update-page-social-media'
@@ -33,6 +34,16 @@ export async function updatePageSocialMediaAction(data: FormData) {
 	const { pageSlug: slug, ...socialLinks } = result.data
 
 	try {
+		const editError = await getPageEditError(slug, session.user.id)
+
+		if (editError) {
+			return {
+				success: false,
+				message: editError,
+				errors: null,
+			}
+		}
+
 		await updatePageSocialMedia({
 			slug,
 			...socialLinks,
@@ -40,7 +51,9 @@ export async function updatePageSocialMediaAction(data: FormData) {
 
 		revalidateTag(`get-page-by-slug-${slug}`)
 		revalidateTag(`get-page-by-user-id-${session.user.id}`)
-	} catch {
+	} catch (error) {
+		console.error(error)
+
 		return {
 			success: false,
 			message: actionsMessages.errors.UNEXPECTED,

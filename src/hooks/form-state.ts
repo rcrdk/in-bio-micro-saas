@@ -1,11 +1,26 @@
 import type { FormEvent } from 'react'
 import { startTransition as startTransitionFn, useState, useTransition } from 'react'
+import { unstable_rethrow } from 'next/navigation'
 import { requestFormReset } from 'react-dom'
+
+import { actionsMessages } from '@/utils/actions-messages'
 
 interface FormState {
 	success: boolean
 	message: string | null
 	errors: Record<string, string[]> | null
+}
+
+/** A lost connection rejects the action. Without this, the error replaces the whole page. */
+const runAction = async (action: (data: FormData) => Promise<FormState>, data: FormData): Promise<FormState> => {
+	try {
+		return await action(data)
+	} catch (error) {
+		unstable_rethrow(error)
+		console.error(error)
+
+		return { success: false, message: actionsMessages.errors.UNEXPECTED, errors: null }
+	}
 }
 
 /**
@@ -34,7 +49,7 @@ export function useFormState(
 		const data = new FormData(form)
 
 		startTransition(async () => {
-			const state = await action(data)
+			const state = await runAction(action, data)
 
 			if (state.success && options?.resetFormOnSuccess) {
 				startTransitionFn(() => {

@@ -1,5 +1,6 @@
 'use client'
 
+import { startTransition } from 'react'
 import Link from 'next/link'
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
 import { Home, LogOut, Settings } from 'lucide-react'
@@ -12,6 +13,10 @@ type Props = {
 }
 
 export function UserControls({ isPaid }: Props) {
+	function handleSignOut() {
+		startTransition(() => authAction())
+	}
+
 	return (
 		<DropdownMenu.Root>
 			<DropdownMenu.Trigger
@@ -39,14 +44,14 @@ export function UserControls({ isPaid }: Props) {
 
 				{isPaid && <UserControlsPortalButton />}
 
-				<form action={authAction}>
-					<DropdownMenu.Item asChild>
-						<button className="focus-themed hover:bg-button-ghost flex w-full cursor-pointer items-center justify-start gap-3 py-2 pr-6 pl-4 text-left font-medium transition-all active:scale-95 active:duration-75">
-							<LogOut size={20} />
-							Finalizar sessão
-						</button>
-					</DropdownMenu.Item>
-				</form>
+				{/* A form here would be removed with the menu before the browser submits it. */}
+				<DropdownMenu.Item
+					onSelect={handleSignOut}
+					className="focus-themed hover:bg-button-ghost flex w-full cursor-pointer items-center justify-start gap-3 py-2 pr-6 pl-4 text-left font-medium transition-all active:scale-95 active:duration-75"
+				>
+					<LogOut size={20} />
+					Finalizar sessão
+				</DropdownMenu.Item>
 			</DropdownMenu.Content>
 		</DropdownMenu.Root>
 	)

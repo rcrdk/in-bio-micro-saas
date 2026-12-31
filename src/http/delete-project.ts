@@ -1,4 +1,7 @@
-import { DB, Storage } from '@/lib/firebase'
+import 'server-only'
+
+import { deleteImage } from '@/http/images'
+import { DB } from '@/lib/firebase'
 
 type DeleteProjectRequest = {
 	slug: string
@@ -10,12 +13,6 @@ export async function deleteProject({ slug, projectId }: DeleteProjectRequest) {
 
 	const imagePath = (await ref.get()).data()?.imagePath
 
-	if (imagePath) {
-		const storageRef = Storage.file(imagePath)
-		const currentStoragePathExists = await storageRef.exists()
-
-		if (currentStoragePathExists) await storageRef.delete()
-	}
-
 	await ref.delete()
+	await deleteImage(imagePath)
 }

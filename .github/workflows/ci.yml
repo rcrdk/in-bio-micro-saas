@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    # Nothing here is built or tested, so these changes alone do not need a run
+    paths-ignore: ['**/*.md', '.claude/**', LICENSE]
+  pull_request:
+    paths-ignore: ['**/*.md', '.claude/**', LICENSE]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    env:
+      # Fake values. The build only checks that they exist.
+      AUTH_SECRET: 00000000-0000-4000-8000-000000000000
+      AUTH_GOOGLE_ID: ci
+      AUTH_GOOGLE_SECRET: ci
+      FIREBASE_PROJECT_ID: ci
+      FIREBASE_CLIENT_EMAIL: ci@example.com
+      FIREBASE_STORAGE_BUCKET: ci
+      NEXT_PUBLIC_APP_URL: http://localhost:3000
+      NEXT_PUBLIC_MAX_PROJECTS: '12'
+      NEXT_PUBLIC_STRIPE_PUBLIC_KEY: ci
+      NEXT_PUBLIC_TRIAL_DAYS: '3'
+      RESEND_FROM_EMAIL: ci@example.com
+      RESEND_SECRET_KEY: ci
+      STRIPE_PAYMENT_PRICE_ID: ci
+      STRIPE_SECRET_KEY: ci
+      STRIPE_SUBSCRIPTION_PRICE_ID: ci
+      STRIPE_WEBHOOK_SECRET: ci
+
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm format:check
+      - run: pnpm lint
+      - run: pnpm test:ts
+      - run: pnpm test:run
+
+      - name: Create a throwaway Firebase key
+        run: |
+          key="$(openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 | awk '{printf "%s\\n", $0}')"
+          echo "FIREBASE_PRIVATE_KEY=$key" >> "$GITHUB_ENV"
+
+      - run: pnpm build

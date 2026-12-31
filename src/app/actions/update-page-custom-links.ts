@@ -2,6 +2,7 @@
 
 import { revalidateTag } from 'next/cache'
 
+import { getPageEditError } from '@/http/get-page-edit-error'
 import { updatePageCustomLinks } from '@/http/update-page-custom-links'
 import { auth } from '@/lib/auth'
 import { pageCustomLinksSchema } from '@/schemas/update-page-custom-links'
@@ -37,6 +38,16 @@ export async function updatePageCustomLinksAction(data: FormData) {
 	const link3 = { title: links.title3, url: links.url3 }
 
 	try {
+		const editError = await getPageEditError(slug, session.user.id)
+
+		if (editError) {
+			return {
+				success: false,
+				message: editError,
+				errors: null,
+			}
+		}
+
 		await updatePageCustomLinks({
 			slug,
 			link1,
@@ -46,7 +57,9 @@ export async function updatePageCustomLinksAction(data: FormData) {
 
 		revalidateTag(`get-page-by-slug-${slug}`)
 		revalidateTag(`get-page-by-user-id-${session.user.id}`)
-	} catch {
+	} catch (error) {
+		console.error(error)
+
 		return {
 			success: false,
 			message: actionsMessages.errors.UNEXPECTED,

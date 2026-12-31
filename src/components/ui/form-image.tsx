@@ -2,18 +2,38 @@ import { useState } from 'react'
 import Image from 'next/image'
 import { ImageIcon, Upload, User } from 'lucide-react'
 
+import { FormError } from '@/components/ui/form-error'
+import { ACCEPTED_IMAGE_TYPES, IMAGE_MESSAGES, MAX_IMAGE_SIZE } from '@/utils/image-limits'
 import { cn } from '@/utils/tailwind-cn'
 
 type Props = {
 	mode: 'project' | 'user'
 	currentImage?: string
+	error?: string[] | string
 }
 
-export function FormImage({ mode, currentImage }: Props) {
+const getFileError = (file: File) => {
+	if (!ACCEPTED_IMAGE_TYPES.includes(file.type)) return IMAGE_MESSAGES.INVALID_TYPE
+	if (file.size > MAX_IMAGE_SIZE) return IMAGE_MESSAGES.TOO_LARGE
+
+	return null
+}
+
+export function FormImage({ mode, currentImage, error }: Props) {
+	const [fileError, setFileError] = useState<string | null>(null)
 	const [selectedImage, setSelectedImage] = useState<string | null>(null)
 
 	async function handleImageInput(e: React.ChangeEvent<HTMLInputElement>) {
 		const file = e.target.files?.[0]
+		const currentError = file ? getFileError(file) : null
+
+		setFileError(currentError)
+
+		if (currentError) {
+			e.target.value = ''
+			setSelectedImage(null)
+			return
+		}
 
 		if (file) {
 			const render = new FileReader()
@@ -65,10 +85,14 @@ export function FormImage({ mode, currentImage }: Props) {
 				type="file"
 				name="file"
 				id="formFileInput"
-				accept="image/*"
+				accept={ACCEPTED_IMAGE_TYPES.join(',')}
 				onChange={handleImageInput}
 				className="hidden"
 			/>
+
+			<div className="max-w-40 text-center">
+				<FormError message={fileError ?? error} static />
+			</div>
 		</div>
 	)
 }

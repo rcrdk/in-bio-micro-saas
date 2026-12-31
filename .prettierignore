@@ -2,3 +2,5 @@
 /.next
 /out
 /build
+.claude/
+pnpm-lock.yaml

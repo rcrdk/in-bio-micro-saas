@@ -2,6 +2,7 @@
 
 import { revalidateTag } from 'next/cache'
 
+import { getPageEditError } from '@/http/get-page-edit-error'
 import { updatePageInformation } from '@/http/update-page-information'
 import { auth } from '@/lib/auth'
 import { pageDataSchema } from '@/schemas/update-page-information'
@@ -33,6 +34,16 @@ export async function updatePageInformationAction(data: FormData) {
 	const { name, description, pageSlug: slug, file } = result.data
 
 	try {
+		const editError = await getPageEditError(slug, session.user.id)
+
+		if (editError) {
+			return {
+				success: false,
+				message: editError,
+				errors: null,
+			}
+		}
+
 		await updatePageInformation({
 			slug,
 			name,
@@ -42,7 +53,9 @@ export async function updatePageInformationAction(data: FormData) {
 
 		revalidateTag(`get-page-by-slug-${slug}`)
 		revalidateTag(`get-page-by-user-id-${session.user.id}`)
-	} catch {
+	} catch (error) {
+		console.error(error)
+
 		return {
 			success: false,
 			message: actionsMessages.errors.UNEXPECTED,

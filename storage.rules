@@ -1,0 +1,10 @@
+rules_version = '2';
+
+// The app reads and writes only through the server, which does not follow these rules.
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}
