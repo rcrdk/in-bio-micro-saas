@@ -1,4 +1,3 @@
-/* eslint-disable prettier/prettier */
 import type { Metadata } from 'next'
 
 import { Hero } from '@/app/(pages)/(home)/components/hero'
@@ -18,7 +17,8 @@ type Props = {
 
 export const metadata: Metadata = getSeoTags({
 	title: 'ProjectInBio: Crie Seu Portfólio e Links em Minutos',
-	description: 'Mostre seu trabalho de forma profissional e simplifique sua presença online com uma plataforma fácil e personalizável.',
+	description:
+		'Mostre seu trabalho de forma profissional e simplifique sua presença online com uma plataforma fácil e personalizável.',
 	keywords: ['ProjectInBio', 'bio', 'projetos', 'redes sociais', 'link', 'página', 'profissional'],
 	canonicalUrlRelative: '/',
 })
@@ -31,7 +31,7 @@ export default async function Home({ searchParams }: Props) {
 	trackServerEvent('page_view', {
 		page: 'home',
 		url: '/',
-		...trackParams
+		...trackParams,
 	})
 
 	return (

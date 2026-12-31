@@ -33,8 +33,11 @@ export function PricingCard({ name, description, isRecommend = false, price, pri
 					<Text
 						as="span"
 						variant="body-md"
-						// eslint-disable-next-line prettier/prettier
-						dangerouslySetInnerHTML={{ __html: description.replaceAll('[', '<span class="font-medium text-accent-pink">').replaceAll(']', '</span>') }}
+						dangerouslySetInnerHTML={{
+							__html: description
+								.replaceAll('[', '<span class="font-medium text-accent-pink">')
+								.replaceAll(']', '</span>'),
+						}}
 					/>
 				</div>
 

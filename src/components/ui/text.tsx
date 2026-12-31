@@ -1,4 +1,3 @@
-/* eslint-disable prettier/prettier */
 import { cn } from '@/utils/tailwind-cn'
 
 interface Props<T extends React.ElementType> {
@@ -22,22 +21,23 @@ export function Text<T extends React.ElementType = 'p'>({
 	...props
 }: Props<T> & Omit<React.ComponentPropsWithoutRef<T>, keyof Props<T>>) {
 	const Component = as || 'p'
-	
+
 	return (
 		<Component
 			{...props}
 			className={cn(
 				'text-balance',
-				variant === 'heading-xl' && 'text-4xl font-bold leading-tight lg:leading-[1.15] text-white xs:text-5xl sm:text-6xl md:text-7xl xl:text-8xl',
-				variant === 'heading-lg' && 'text-3xl font-bold leading-snug text-white xs:text-4xl md:text-5xl',
-				variant === 'heading-md' && 'text-2xl font-bold leading-tight text-white xs:text-3xl md:text-4xl',
-				variant === 'heading-sm' && 'text-lg sm:text-xl font-bold leading-snug text-white',
-				variant === 'heading-xs' && 'text-base font-bold leading-snug text-white',
-				variant === 'body-lg' && 'text-base xs:text-lg font-normal leading-snug text-content-body md:text-xl',
-				variant === 'body-md' && 'text-base font-normal leading-normal text-content-body',
-				variant === 'body-sm' && 'text-xs font-normal leading-relaxed text-content-body',
-				variant === 'label' && 'text-sm font-bold leading-normal text-white',
-				variant === 'card-title' && 'text-3xl font-bold leading-tight text-white',
+				variant === 'heading-xl' &&
+					'xs:text-5xl text-4xl leading-tight font-bold text-white sm:text-6xl md:text-7xl lg:leading-[1.15] xl:text-8xl',
+				variant === 'heading-lg' && 'xs:text-4xl text-3xl leading-snug font-bold text-white md:text-5xl',
+				variant === 'heading-md' && 'xs:text-3xl text-2xl leading-tight font-bold text-white md:text-4xl',
+				variant === 'heading-sm' && 'text-lg leading-snug font-bold text-white sm:text-xl',
+				variant === 'heading-xs' && 'text-base leading-snug font-bold text-white',
+				variant === 'body-lg' && 'xs:text-lg text-content-body text-base leading-snug font-normal md:text-xl',
+				variant === 'body-md' && 'text-content-body text-base leading-normal font-normal',
+				variant === 'body-sm' && 'text-content-body text-xs leading-relaxed font-normal',
+				variant === 'label' && 'text-sm leading-normal font-bold text-white',
+				variant === 'card-title' && 'text-3xl leading-tight font-bold text-white',
 				props.className,
 			)}
 		/>

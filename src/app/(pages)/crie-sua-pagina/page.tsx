@@ -1,4 +1,3 @@
-/* eslint-disable prettier/prettier */
 import type { Metadata } from 'next'
 
 import { Hero } from '@/app/(pages)/crie-sua-pagina/components/hero'
@@ -18,20 +17,21 @@ type Props = {
 
 export const metadata: Metadata = getSeoTags({
 	title: 'ProjectInBio: Seus projetos e redes sociais em um único link',
-	description: 'Crie sua própria página de projetos e compartilhe eles com o mundo. Acompanhe o engajamento com Analytics de cliques.',
+	description:
+		'Crie sua própria página de projetos e compartilhe eles com o mundo. Acompanhe o engajamento com Analytics de cliques.',
 	keywords: ['ProjectInBio', 'bio', 'projetos', 'redes sociais', 'link', 'página', 'profissional'],
 	canonicalUrlRelative: '/crie-sua-pagina',
 })
 
 export default async function Create({ searchParams }: Props) {
 	const searchParamsRef = await searchParams
-	
-		const trackParams = getPageTrackParams(searchParamsRef)
+
+	const trackParams = getPageTrackParams(searchParamsRef)
 
 	trackServerEvent('page_view', {
 		page: 'create-lp',
 		url: '/crie-sua-pagina',
-		...trackParams
+		...trackParams,
 	})
 
 	return (
